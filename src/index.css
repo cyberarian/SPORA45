@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --spora-canvas: #070709;
+  --spora-surface: #0c0c11;
+  --spora-surface-elevated: #14141c;
+  --spora-border: rgba(242, 240, 235, 0.14);
+  --spora-border-strong: rgba(242, 240, 235, 0.28);
+  --spora-ink-primary: #f2f0eb;
+  --spora-ink-secondary: #d4d1c8;
+  --spora-ink-muted: #9b98a1;
+  --spora-accent: #dc2626;
+  --spora-accent-hover: #b91c1c;
+  --spora-accent-text: #f87171;
+  --spora-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    background-color: var(--spora-canvas);
+    color: var(--spora-ink-primary);
+    font-family: var(--font-sans);
+    letter-spacing: 0.01em;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  output,
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--spora-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Native HTML <dialog> top-layer transitions (@starting-style + allow-discrete) */
+dialog.spora-dialog {
+  border: 0;
+  color: inherit;
+  margin: auto;
+  padding: 0.5rem;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 180ms var(--spora-ease-out),
+    transform 180ms var(--spora-ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+@media (min-width: 640px) {
+  dialog.spora-dialog {
+    padding: 1.5rem;
+  }
+}
+
+dialog.spora-dialog[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+dialog.spora-dialog:not([open]) {
+  display: none;
+}
+
+@starting-style {
+  dialog.spora-dialog[open] {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+dialog.spora-dialog::backdrop {
+  background: rgba(5, 5, 7, 0.88);
+  opacity: 0;
+  transition:
+    opacity 180ms var(--spora-ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog.spora-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.spora-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Dedicated touch-action isolation for interactive WebGL viewport */
+.spora-canvas-mount {
+  touch-action: none;
+}
+
+/* Custom archival range scrubber */
+input[type="range"].archival-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+input[type="range"].archival-range::-webkit-slider-runnable-track {
+  height: 3px;
+  background: rgba(242, 240, 235, 0.24);
+}
+
+input[type="range"].archival-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  background: var(--spora-accent);
+  border: 1.5px solid var(--spora-ink-primary);
+  border-radius: 1px;
+  transition: transform 150ms var(--spora-ease-out);
+}
+
+input[type="range"].archival-range::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+input[type="range"].archival-range::-moz-range-track {
+  height: 3px;
+  background: rgba(242, 240, 235, 0.24);
+}
+
+input[type="range"].archival-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--spora-accent);
+  border: 1.5px solid var(--spora-ink-primary);
+  border-radius: 1px;
+}
+
+/* Standard Baseline scrollbars + contained overscroll + stable layout gutter */
+.archival-scroll {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 240, 235, 0.26) var(--spora-surface);
+}
+
+/* Content-visibility optimization for long archive grids */
+.archival-card-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px 480px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.spora-dialog {
+    transform: none;
+  }
+
+  @starting-style {
+    dialog.spora-dialog[open] {
+      transform: none;
+    }
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
