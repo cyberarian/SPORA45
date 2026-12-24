@@ -434,7 +434,7 @@ function listUploadedArtworkUrls(): string[] {
 }
 
 async function createServer() {
-  getDb();
+  await getDb();
 
   const app = express();
   app.disable('x-powered-by');
@@ -467,11 +467,11 @@ async function createServer() {
     res.json({ status: 'ok', database: 'node:sqlite' });
   });
 
-  app.get('/api/archive', (_req: Request, res: Response) => {
-    const clusters = listClusters();
-    const plates = listPlates();
-    const summary = getArchiveSummaryFromDb();
-    const profile = getArchiveProfile();
+  app.get('/api/archive', async (_req: Request, res: Response) => {
+    const clusters = await listClusters();
+    const plates = await listPlates();
+    const summary = await getArchiveSummaryFromDb();
+    const profile = await getArchiveProfile();
     res.json({ clusters, plates, summary, profile });
   });
 
@@ -482,41 +482,41 @@ async function createServer() {
     return `${proto}://${rawHost}`;
   };
 
-  app.get('/api/plates', (req: Request, res: Response) => {
+  app.get('/api/plates', async (req: Request, res: Response) => {
     const clusterId =
       typeof req.query.clusterId === 'string' ? req.query.clusterId.trim() : undefined;
-    const plates = listPlates(clusterId || undefined);
+    const plates = await listPlates(clusterId || undefined);
     res.json({ plates });
   });
 
-  const servePlateJsonLd = (plateId: string, req: Request, res: Response) => {
-    const plate = getPlateById(plateId);
+  const servePlateJsonLd = async (plateId: string, req: Request, res: Response) => {
+    const plate = await getPlateById(plateId);
     if (!plate) {
       res.status(404).json({ error: 'Artwork item not found.' });
       return;
     }
-    const cluster = getClusterById(plate.clusterId) ?? undefined;
-    const profile = getArchiveProfile();
+    const cluster = await getClusterById(plate.clusterId) ?? undefined;
+    const profile = await getArchiveProfile();
     const doc = buildPlateJsonLd(plate, cluster, profile, getRequestOriginBase(req));
     res.setHeader('Content-Type', 'application/ld+json; charset=utf-8');
     res.send(JSON.stringify(doc, null, 2));
   };
 
-  app.get('/api/plates/:id/jsonld', (req: Request, res: Response) => {
-    servePlateJsonLd(String(req.params.id), req, res);
+  app.get('/api/plates/:id/jsonld', async (req: Request, res: Response) => {
+    await servePlateJsonLd(String(req.params.id), req, res);
   });
 
-  app.get('/api/plates/:id.jsonld', (req: Request, res: Response) => {
-    servePlateJsonLd(String(req.params.id), req, res);
+  app.get('/api/plates/:id.jsonld', async (req: Request, res: Response) => {
+    await servePlateJsonLd(String(req.params.id), req, res);
   });
 
-  app.get('/api/plates/:id', (req: Request, res: Response) => {
+  app.get('/api/plates/:id', async (req: Request, res: Response) => {
     const rawId = String(req.params.id);
     if (rawId.endsWith('.jsonld')) {
-      servePlateJsonLd(rawId.slice(0, -'.jsonld'.length), req, res);
+      await servePlateJsonLd(rawId.slice(0, -'.jsonld'.length), req, res);
       return;
     }
-    const plate = getPlateById(rawId);
+    const plate = await getPlateById(rawId);
     if (!plate) {
       res.status(404).json({ error: 'Artwork item not found.' });
       return;
@@ -524,10 +524,10 @@ async function createServer() {
     res.json({ plate });
   });
 
-  app.get('/api/archive/export-dublincore', (req: Request, res: Response) => {
-    const profile = getArchiveProfile();
-    const clusters = listClusters();
-    const plates = listPlates();
+  app.get('/api/archive/export-dublincore', async (req: Request, res: Response) => {
+    const profile = await getArchiveProfile();
+    const clusters = await listClusters();
+    const plates = await listPlates();
     const slug = slugifyId(profile.siteTitle) || 'spora-archive';
     const format = typeof req.query.format === 'string' ? req.query.format.trim().toLowerCase() : 'jsonld';
 

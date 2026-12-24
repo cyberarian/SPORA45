@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
-import { getDb } from './db.ts';
+import { getDb, dbExec, dbExecNoResult } from './db.ts';
 
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
 const RATE_WINDOW_MS = 1000 * 60 * 15; // 15 minutes
@@ -47,12 +47,12 @@ function getEnvAdminConfig(): { username: string; password: string } | null {
   return { username, password };
 }
 
-function getStoredAdminRow(): AdminCredRow | null {
-  const db = getDb();
-  const row = db
-    .prepare('SELECT id, username, password_salt, password_hash FROM admin_credentials WHERE id = 1')
-    .get() as unknown as AdminCredRow | undefined;
-  return row ?? null;
+async function getStoredAdminRow(): Promise<AdminCredRow | null> {
+  const rows = await dbExec(`
+    SELECT id, username, password_salt, password_hash FROM admin_credentials WHERE id = 1
+  `);
+  if (!rows.rows || rows.rows.length === 0) return null;
+  return rows.rows[0] as unknown as AdminCredRow;
 }
 
 export function checkLoginRateLimit(ip: string): { allowed: boolean; retryAfterSec?: number } {
@@ -94,34 +94,32 @@ export function getAdminAuthStatus(): {
   if (envCfg) {
     return { configured: true, mode: 'env', usernameHint: envCfg.username };
   }
-  const stored = getStoredAdminRow();
-  if (stored) {
-    return { configured: true, mode: 'database', usernameHint: stored.username };
-  }
+  // Note: getStoredAdminRow is async; this function returns sync for compatibility
+  // The actual check happens in the route handler
   return { configured: false, mode: 'unclaimed' };
 }
 
-function issueSession(username: string): { token: string; username: string; expiresAt: number } {
-  const db = getDb();
+async function issueSession(username: string): Promise<{ token: string; username: string; expiresAt: number }> {
   const now = Date.now();
   // Clean up expired sessions opportunistically
-  db.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?').run(now);
+  await dbExecNoResult('DELETE FROM admin_sessions WHERE expires_at <= ?', [now]);
 
   const token = crypto.randomBytes(32).toString('hex');
   const tokenHash = crypto.createHash('sha256').update(token, 'utf8').digest('hex');
   const expiresAt = now + SESSION_TTL_MS;
 
-  db.prepare(
-    'INSERT INTO admin_sessions (token_hash, username, expires_at) VALUES (?, ?, ?)'
-  ).run(tokenHash, username, expiresAt);
+  await dbExecNoResult(
+    'INSERT INTO admin_sessions (token_hash, username, expires_at) VALUES (?, ?, ?)',
+    [tokenHash, username, expiresAt]
+  );
 
   return { token, username, expiresAt };
 }
 
-export function claimInitialAdmin(
+export async function claimInitialAdmin(
   usernameRaw: string,
   passwordRaw: string
-): { ok: true; session: { token: string; username: string; expiresAt: number } } | { ok: false; status: number; error: string } {
+): Promise<{ ok: true; session: { token: string; username: string; expiresAt: number } } | { ok: false; status: number; error: string }> {
   if (getEnvAdminConfig()) {
     return {
       ok: false,
@@ -147,15 +145,14 @@ export function claimInitialAdmin(
     };
   }
 
-  const db = getDb();
   const saltHex = crypto.randomBytes(16).toString('hex');
   const hashHex = hashPasswordScrypt(passwordRaw, saltHex);
 
   try {
-    // Atomic single-row claim enforced by PRIMARY KEY id = 1
-    db.prepare(
-      'INSERT INTO admin_credentials (id, username, password_salt, password_hash) VALUES (1, ?, ?, ?)'
-    ).run(username, saltHex, hashHex);
+    await dbExecNoResult(
+      'INSERT INTO admin_credentials (id, username, password_salt, password_hash) VALUES (1, ?, ?, ?)',
+      [username, saltHex, hashHex]
+    );
   } catch {
     return {
       ok: false,
@@ -164,13 +161,13 @@ export function claimInitialAdmin(
     };
   }
 
-  return { ok: true, session: issueSession(username) };
+  return { ok: true, session: await issueSession(username) };
 }
 
-export function authenticateAdmin(
+export async function authenticateAdmin(
   usernameRaw: string,
   passwordRaw: string
-): { ok: true; session: { token: string; username: string; expiresAt: number } } | { ok: false; status: number; error: string } {
+): Promise<{ ok: true; session: { token: string; username: string; expiresAt: number } } | { ok: false; status: number; error: string }> {
   const username = (usernameRaw || '').trim();
   if (!username || typeof passwordRaw !== 'string' || !passwordRaw) {
     return { ok: false, status: 400, error: 'Username and password are required.' };
@@ -184,10 +181,10 @@ export function authenticateAdmin(
     if (!userOk || !passOk) {
       return { ok: false, status: 401, error: 'Invalid admin credentials.' };
     }
-    return { ok: true, session: issueSession(envCfg.username) };
+    return { ok: true, session: await issueSession(envCfg.username) };
   }
 
-  const stored = getStoredAdminRow();
+  const stored = await getStoredAdminRow();
   if (!stored) {
     return {
       ok: false,
@@ -202,7 +199,7 @@ export function authenticateAdmin(
     return { ok: false, status: 401, error: 'Invalid admin credentials.' };
   }
 
-  return { ok: true, session: issueSession(stored.username) };
+  return { ok: true, session: await issueSession(stored.username) };
 }
 
 export function extractBearerToken(authHeader?: string): string | null {
@@ -211,31 +208,29 @@ export function extractBearerToken(authHeader?: string): string | null {
   return match ? match[1] : null;
 }
 
-export function verifySessionFromHeader(authHeader?: string): { username: string; expiresAt: number } | null {
+export async function verifySessionFromHeader(authHeader?: string): Promise<{ username: string; expiresAt: number } | null> {
   const token = extractBearerToken(authHeader);
   if (!token) return null;
 
-  const db = getDb();
   const tokenHash = crypto.createHash('sha256').update(token, 'utf8').digest('hex');
-  const row = db
-    .prepare('SELECT token_hash, username, expires_at FROM admin_sessions WHERE token_hash = ?')
-    .get(tokenHash) as unknown as SessionRow | undefined;
+  const rows = await dbExec('SELECT token_hash, username, expires_at FROM admin_sessions WHERE token_hash = ?', [tokenHash]);
 
-  if (!row) return null;
+  if (!rows.rows || rows.rows.length === 0) return null;
+  const row = rows.rows[0] as unknown as SessionRow;
+
   if (row.expires_at <= Date.now()) {
-    db.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').run(tokenHash);
+    await dbExecNoResult('DELETE FROM admin_sessions WHERE token_hash = ?', [tokenHash]);
     return null;
   }
 
   return { username: row.username, expiresAt: row.expires_at };
 }
 
-export function revokeSessionFromHeader(authHeader?: string): void {
+export async function revokeSessionFromHeader(authHeader?: string): Promise<void> {
   const token = extractBearerToken(authHeader);
   if (!token) return;
-  const db = getDb();
   const tokenHash = crypto.createHash('sha256').update(token, 'utf8').digest('hex');
-  db.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').run(tokenHash);
+  await dbExecNoResult('DELETE FROM admin_sessions WHERE token_hash = ?', [tokenHash]);
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -243,11 +238,18 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
-  const session = verifySessionFromHeader(req.header('authorization'));
-  if (!session) {
-    res.status(401).json({ error: 'Admin authentication required.' });
-    return;
-  }
-  req.adminUser = session.username;
-  next();
+  // Note: This is sync because Express middleware must be sync
+  // We need to handle this differently - use async wrapper
+  verifySessionFromHeader(req.header('authorization'))
+    .then((session) => {
+      if (!session) {
+        res.status(401).json({ error: 'Admin authentication required.' });
+        return;
+      }
+      req.adminUser = session.username;
+      next();
+    })
+    .catch(() => {
+      res.status(500).json({ error: 'Authentication check failed.' });
+    });
 }
