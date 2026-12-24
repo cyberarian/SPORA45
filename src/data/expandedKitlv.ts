@@ -1,0 +1,51 @@
+import type { ArchivePlate } from './reformasiArchive';
+
+export const EXPANDED_KITLV_PLATES: ArchivePlate[] = [
+  // Placeholder expansion plates for KITLV Leiden
+  {
+    id: 'plate-kitlv-01',
+    clusterId: 'kesetiaan-republik',
+    catalogCode: 'KITLV-001',
+    title: 'KITLV Plate 01',
+    sloganId: 'KITLV PLATE 01',
+    sloganEn: 'KITLV Plate 01',
+    year: 1946,
+    month: 3,
+    dated: true,
+    city: 'Bandung',
+    collective: 'KITLV Leiden',
+    medium: 'Printed broadside',
+    dimensions: '35 × 50 cm',
+    repository: 'Leiden University Libraries KITLV (CC BY 4.0)',
+    rightsUri: 'https://creativecommons.org/licenses/by/4.0/',
+    sourceUrl: 'https://catalogue.leidenuniv.nl',
+    description: 'KITLV Leiden expansion plate 01',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'banner',
+    accentInk: 'crimson',
+  },
+  {
+    id: 'plate-kitlv-02',
+    clusterId: 'pers-merdeka',
+    catalogCode: 'KITLV-002',
+    title: 'KITLV Plate 02',
+    sloganId: 'KITLV PLATE 02',
+    sloganEn: 'KITLV Plate 02',
+    year: 1947,
+    month: 7,
+    dated: true,
+    city: 'Yogyakarta',
+    collective: 'KITLV Leiden',
+    medium: 'Printed periodical cover',
+    dimensions: '24 × 17 cm',
+    repository: 'Leiden University Libraries KITLV (CC BY 4.0)',
+    rightsUri: 'https://creativecommons.org/licenses/by/4.0/',
+    sourceUrl: 'https://catalogue.leidenuniv.nl',
+    description: 'KITLV Leiden expansion plate 02',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'type',
+    accentInk: 'vermilion',
+  },
+];
+
+export {};

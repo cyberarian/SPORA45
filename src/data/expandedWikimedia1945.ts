@@ -1,0 +1,51 @@
+import type { ArchivePlate } from './reformasiArchive';
+
+export const EXPANDED_WIKIMEDIA_1945_PLATES: ArchivePlate[] = [
+  // Placeholder expansion plates for Wikimedia Commons 1945
+  {
+    id: 'plate-wm-wiki-01',
+    clusterId: 'pers-merdeka',
+    catalogCode: 'WM-1945-01',
+    title: 'Wikimedia 1945 Plate 01',
+    sloganId: 'WIKIMEDIA 1945 PLATE 01',
+    sloganEn: 'Wikimedia 1945 Plate 01',
+    year: 1945,
+    month: 8,
+    dated: true,
+    city: 'Jakarta',
+    collective: 'Wikimedia Commons',
+    medium: 'Digitized photograph',
+    dimensions: '24 × 17 cm',
+    repository: 'Wikimedia Commons (Public Domain)',
+    rightsUri: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    sourceUrl: 'https://commons.wikimedia.org',
+    description: 'Wikimedia Commons 1945 expansion plate 01',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'type',
+    accentInk: 'crimson',
+  },
+  {
+    id: 'plate-wm-wiki-02',
+    clusterId: 'grafiti-tembok',
+    catalogCode: 'WM-1945-02',
+    title: 'Wikimedia 1945 Plate 02',
+    sloganId: 'WIKIMEDIA 1945 PLATE 02',
+    sloganEn: 'Wikimedia 1945 Plate 02',
+    year: 1945,
+    month: 11,
+    dated: false,
+    city: 'Surabaya',
+    collective: 'Wikimedia Commons',
+    medium: 'Street poster photograph',
+    dimensions: '800 × 794 px',
+    repository: 'Wikimedia Commons (Public Domain)',
+    rightsUri: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    sourceUrl: 'https://commons.wikimedia.org',
+    description: 'Wikimedia Commons 1945 expansion plate 02',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'megaphone',
+    accentInk: 'vermilion',
+  },
+];
+
+export {};

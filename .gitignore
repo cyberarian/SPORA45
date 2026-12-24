@@ -1,9 +1,23 @@
+# Dependencies
 node_modules/
-build/
+pnpm-lock.yaml
+yarn-lock.json
+package-lock.json
+
+# Build output
 dist/
-coverage/
-.DS_Store
-*.log
+/docs
+
+# Environment variables
 .env*
-!.env.example
-data/
+*.local
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# MacOS
+.DS_Store

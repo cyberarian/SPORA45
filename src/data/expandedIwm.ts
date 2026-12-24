@@ -1,0 +1,51 @@
+import type { ArchivePlate } from './reformasiArchive';
+
+export const EXPANDED_IWM_PLATES: ArchivePlate[] = [
+  // Placeholder expansion plates for Imperial War Museum
+  {
+    id: 'plate-iwm-01',
+    clusterId: 'grafiti-tembok',
+    catalogCode: 'IWM-001',
+    title: 'IWM Plate 01',
+    sloganId: 'IWM PLATE 01',
+    sloganEn: 'IWM Plate 01',
+    year: 1945,
+    month: 11,
+    dated: false,
+    city: 'Surabaya',
+    collective: 'Imperial War Museum',
+    medium: 'Official war photograph',
+    dimensions: '800 × 794 px',
+    repository: 'Imperial War Museum (PDM 1.0)',
+    rightsUri: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    sourceUrl: 'https://www.iwm.org.uk/collections',
+    description: 'Imperial War Museum expansion plate 01',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'megaphone',
+    accentInk: 'crimson',
+  },
+  {
+    id: 'plate-iwm-02',
+    clusterId: 'propaganda-perdjoangan',
+    catalogCode: 'IWM-002',
+    title: 'IWM Plate 02',
+    sloganId: 'IWM PLATE 02',
+    sloganEn: 'IWM Plate 02',
+    year: 1946,
+    month: 6,
+    dated: true,
+    city: 'Java',
+    collective: 'Imperial War Museum',
+    medium: 'RAF reconnaissance photograph',
+    dimensions: '1024 × 1024 px',
+    repository: 'Imperial War Museum (PDM 1.0)',
+    rightsUri: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    sourceUrl: 'https://www.iwm.org.uk/collections',
+    description: 'Imperial War Museum expansion plate 02',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'type',
+    accentInk: 'vermilion',
+  },
+];
+
+export {};

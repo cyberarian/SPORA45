@@ -1,0 +1,51 @@
+import type { ArchivePlate } from './reformasiArchive';
+
+export const EXPANDED_LEIDEN_PLATES: ArchivePlate[] = [
+  // Placeholder expansion plates for Leiden University Libraries
+  {
+    id: 'plate-ubl-01',
+    clusterId: 'proklamasi-merdeka',
+    catalogCode: 'UBL-001',
+    title: 'Leiden Plate 01',
+    sloganId: 'LEIDEN PLATE 01',
+    sloganEn: 'Leiden Plate 01',
+    year: 1945,
+    month: 8,
+    dated: true,
+    city: 'Batavia',
+    collective: 'Universiteit Leiden',
+    medium: 'Archival negative',
+    dimensions: '32 × 42 cm',
+    repository: 'Leiden University Libraries Digital Collections (PD / CC BY 4.0)',
+    rightsUri: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    sourceUrl: 'https://digitalcollections.universiteitleiden.nl',
+    description: 'Leiden University Libraries expansion plate 01',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'fist',
+    accentInk: 'vermilion',
+  },
+  {
+    id: 'plate-ubl-02',
+    clusterId: 'kesetiaan-republik',
+    catalogCode: 'UBL-002',
+    title: 'Leiden Plate 02',
+    sloganId: 'LEIDEN PLATE 02',
+    sloganEn: 'Leiden Plate 02',
+    year: 1946,
+    month: 5,
+    dated: true,
+    city: 'Jakarta',
+    collective: 'Universiteit Leiden',
+    medium: 'Digitized folio',
+    dimensions: '30 × 40 cm',
+    repository: 'Leiden University Libraries Digital Collections (PD / CC BY 4.0)',
+    rightsUri: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    sourceUrl: 'https://digitalcollections.universiteitleiden.nl',
+    description: 'Leiden University Libraries expansion plate 02',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'banner',
+    accentInk: 'crimson',
+  },
+];
+
+export {};

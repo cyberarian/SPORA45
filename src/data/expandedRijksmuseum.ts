@@ -1,0 +1,51 @@
+import type { ArchivePlate } from './reformasiArchive';
+
+export const EXPANDED_RIJKSMUSEUM_PLATES: ArchivePlate[] = [
+  // Placeholder expansion plates for Rijksmuseum
+  {
+    id: 'plate-rijksmuseum-01',
+    clusterId: 'proklamasi-merdeka',
+    catalogCode: 'RM-001',
+    title: 'Rijksmuseum Plate 01',
+    sloganId: 'RIJKSMUSEUM PLATE 01',
+    sloganEn: 'Rijksmuseum Plate 01',
+    year: 1945,
+    month: 8,
+    dated: true,
+    city: 'Amsterdam',
+    collective: 'Rijksmuseum',
+    medium: 'Archival photograph',
+    dimensions: '30 × 40 cm',
+    repository: 'Rijksmuseum (Public Domain)',
+    rightsUri: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    sourceUrl: 'https://www.rijksmuseum.nl',
+    description: 'Rijksmuseum expansion plate 01',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'banner',
+    accentInk: 'crimson',
+  },
+  {
+    id: 'plate-rijksmuseum-02',
+    clusterId: 'proklamasi-merdeka',
+    catalogCode: 'RM-002',
+    title: 'Rijksmuseum Plate 02',
+    sloganId: 'RIJKSMUSEUM PLATE 02',
+    sloganEn: 'Rijksmuseum Plate 02',
+    year: 1946,
+    month: 1,
+    dated: true,
+    city: 'Amsterdam',
+    collective: 'Rijksmuseum',
+    medium: 'Archival photograph',
+    dimensions: '30 × 40 cm',
+    repository: 'Rijksmuseum (Public Domain)',
+    rightsUri: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    sourceUrl: 'https://www.rijksmuseum.nl',
+    description: 'Rijksmuseum expansion plate 02',
+    imagePath: '/src/assets/images/placeholder.jpg',
+    proceduralMotif: 'fist',
+    accentInk: 'vermilion',
+  },
+];
+
+export {};
