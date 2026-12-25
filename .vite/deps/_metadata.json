@@ -1,0 +1,60 @@
+{
+  "hash": "8e7ed07c",
+  "configHash": "b1a4326f",
+  "lockfileHash": "604f8c4b",
+  "browserHash": "45871367",
+  "optimized": {
+    "lucide-react": {
+      "src": "../../node_modules/lucide-react/dist/esm/lucide-react.js",
+      "file": "lucide-react.js",
+      "fileHash": "0cd5b818",
+      "needsInterop": false
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "41d28636",
+      "needsInterop": true
+    },
+    "react": {
+      "src": "../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "09e9dc8e",
+      "needsInterop": true
+    },
+    "react/jsx-dev-runtime": {
+      "src": "../../node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "66ce8556",
+      "needsInterop": true
+    },
+    "three": {
+      "src": "../../node_modules/three/build/three.module.js",
+      "file": "three.js",
+      "fileHash": "c8d64c47",
+      "needsInterop": false
+    },
+    "three/addons/controls/OrbitControls.js": {
+      "src": "../../node_modules/three/examples/jsm/controls/OrbitControls.js",
+      "file": "three_addons_controls_OrbitControls__js.js",
+      "fileHash": "8c0ad2c0",
+      "needsInterop": false
+    },
+    "three/addons/environments/RoomEnvironment.js": {
+      "src": "../../node_modules/three/examples/jsm/environments/RoomEnvironment.js",
+      "file": "three_addons_environments_RoomEnvironment__js.js",
+      "fileHash": "897d07d6",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "react-Lz_fkUmk": {
+      "file": "react-Lz_fkUmk.js",
+      "isDynamicEntry": false
+    },
+    "three.module-C7xdA_t5": {
+      "file": "three.module-C7xdA_t5.js",
+      "isDynamicEntry": false
+    }
+  }
+}
