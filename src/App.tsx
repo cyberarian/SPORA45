@@ -234,12 +234,23 @@ export default function App() {
 
       {/* Minimal Top-Left Editorial Title Block + Bilingual EN/ID Toggle */}
       <header className="fixed top-3 left-3 right-3 sm:right-auto sm:top-5 sm:left-6 z-20 pointer-events-none select-none sm:max-w-md">
-        <div className="flex items-start justify-between sm:justify-start gap-2.5 sm:gap-3">
-          <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-[0.88] tracking-tight text-[#f2f0eb] break-words min-w-0">
-            {profile.siteTitle}
-          </h1>
+        <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <img
+              src="/spora45-logo.png"
+              alt={`${profile.siteTitle} logo`}
+              width={512}
+              height={512}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-9 h-9 sm:w-11 sm:h-11 lg:w-13 lg:h-13 object-contain shrink-0"
+            />
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-[0.88] tracking-tight text-[#f2f0eb] break-words min-w-0">
+              {profile.siteTitle}
+            </h1>
+          </div>
           <div
-            className="pointer-events-auto mt-0.5 flex items-center bg-[#0c0c11]/95 p-0.5 border border-white/15 shrink-0"
+            className="pointer-events-auto flex items-center bg-[#0c0c11]/95 p-0.5 border border-white/15 shrink-0"
             role="group"
             aria-label={t.languageSwitchAria}
           >

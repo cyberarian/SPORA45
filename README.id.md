@@ -1,5 +1,9 @@
 [English](./README.md) | **Bahasa Indonesia**
 
+<p align="center">
+  <img src="./docs/spora45-banner.jpg" alt="SPORA 45 — Arsip Kemerdekaan Indonesia 1945–1950" width="100%" />
+</p>
+
 # SPORA 45 — Platform Arsip & Kurasi Karya Seni 3D Serbaguna
 
 *(Koleksi Pembuka Bawaan: **Poster & Cetakan Era Kemerdekaan Indonesia, 1945–1950**)*
@@ -10,13 +14,25 @@ Diciptakan dan dikurasi oleh **Adnuri Mohamidi**, dibangun melalui rekayasa pera
 
 ---
 
+## Tangkapan Layar
+
+| Viewport Spasial 3D (Mode `Bola`) | Foto-Mosaik Mengambang (Mode `Partikel`) |
+| :---: | :---: |
+| ![Viewport spasial 3D SPORA 45 dalam mode Bola yang menampilkan 10 klaster terhubung dan 320 karya arsip](./docs/screenshots/spora45-desktop-viewport.jpg) | ![Viewport spasial 3D SPORA 45 dalam mode Partikel dengan kartu arsip mengambang dan garis filamen](./docs/screenshots/spora45-particles-mode.jpg) |
+
+| Indeks Katalog Dwibahasa (320 Karya) | Tentang & Kolofon Arsip |
+| :---: | :---: |
+| ![Dialog Indeks Katalog SPORA 45 yang menampilkan karya arsip 1945–1950 beserta filter era](./docs/screenshots/spora45-archive-index.jpg) | ![Dialog Tentang SPORA 45 menampilkan lambang merek geometris, metrik, dan ringkasan arsip](./docs/screenshots/spora45-about-modal.jpg) |
+
+---
+
 ## Fitur Utama
 
 - **Dapat Digunakan Ulang untuk Berbagai Koleksi Karya Seni:**
   - Ubah **Nama Merek Arsip**, **Subjudul** dwibahasa EN/ID, **Nama Kurator**, **Atribusi Footer**, **Naskah Halaman Tentang**, **Rentang Tahun (`1000–2100`)**, **Tahun Fokus Awal**, dan **Tonggak Sejarah Linimasa** langsung melalui ruang kerja Admin.
   - Beralih kapan saja ke **Arsip Awal Kosong** (`Mulai Arsip Kosong`) untuk memulai kurasi koleksi baru, melakukan **Ekspor / Impor Koleksi JSON**, bundel Markdown+YAML lengkap beserta aset **Open Knowledge Format (OKF v0.3)** (`.zip` berisi `index.md`, `log.md`, `series/*.md`, `artworks/*.md`, `assets/index.md`, dan berkas gambar di `assets/`), atau memulihkan pameran bawaan (`Pulihkan Pameran 1945`).
 - **Viewport Spasial 3D Berbasis Data Langsung (Three.js / WebGL):**
-  - Simpul klaster berlapis yang dibalut **atlas tekstur dinamis 18×18** (`createArtworkAtlas`) yang dirakit langsung dari karya di SQLite—memadukan berkas unggahan lokal, URL gambar `https://`, serta 304 pindaian arsip unik Domain Publik/CC0/CC-BY (`.webp`/`.avif`/`.jpg`/`.png`) tanpa ubin tiruan (*mockup*)—dikelilingi serpihan mengorbit dan filamen transmisi melengkung.
+  - Simpul klaster berlapis yang dibalut **atlas tekstur dinamis 18×18** (`createArtworkAtlas`) yang dirakit langsung dari karya di SQLite—memadukan berkas unggahan lokal, URL gambar `https://`, serta 319 pindaian arsip unik Domain Publik/CC0/CC-BY (`.webp`/`.avif`/`.jpg`/`.png`) tanpa ubin tiruan (*mockup*)—dikelilingi serpihan mengorbit dan filamen transmisi melengkung.
   - **Gaya Visualisasi Ganda (`Bola` | `Partikel`):** Beralih mulus dari bilah kontrol bawah antara bola spesimen padat dan sebaran **kartu foto-mosaik mengambang yang tajam** lengkap dengan aliran partikel di sepanjang filamen penghubung, tanpa memutus konteks WebGL.
   - Pembaruan topologi langsung otomatis menambah, menghapus, atau menskalakan ulang bola klaster 3D dan memperbarui tekstur tanpa memuat ulang halaman.
   - Anotasi spasial 3D waktu-nyata yang membandingkan klasifikasi kurator manusia (`arsip:`) dengan pelabelan visual otomatis mesin (`mesin:`).
@@ -40,11 +56,33 @@ Diciptakan dan dikurasi oleh **Adnuri Mohamidi**, dibangun melalui rekayasa pera
 
 ---
 
+## Kredit Aset Gambar Arsip & Tautan Sumber Terverifikasi
+
+Seluruh **319 pindaian arsip unik** pada **320 pelat pembuka** di `src/assets/images/` diaudit menggunakan lisensi terbuka terverifikasi (**CC0 1.0**, **Public Domain Mark 1.0**, atau **CC BY 4.0**) serta tertaut langsung ke halaman katalog kanonik masing-masing institusi.
+
+Karena daftar lengkap mencakup 320 entri, seluruh catatan provenansi, ringkasan repositori, dan tautan sumber resmi dipisahkan ke dalam **[`ARCHIVAL_CREDITS.md`](./ARCHIVAL_CREDITS.md)**.
+
+| Institusi Pemilik / Repositori | Jumlah Pelat | Lisensi |
+| :--- | ---: | :--- |
+| [Nationaal Archief](./ARCHIVAL_CREDITS.md#nationaal-archief-74) | 74 (+ `NA-935-3394`) | CC0 1.0 |
+| [Perpustakaan Universitas Leiden](./ARCHIVAL_CREDITS.md#leiden-university-libraries-91) | 91 | PDM 1.0 / CC BY 4.0 |
+| [Rijksmuseum Amsterdam](./ARCHIVAL_CREDITS.md#rijksmuseum-amsterdam-63) | 63 | PDM 1.0 |
+| [Imperial War Museum](./ARCHIVAL_CREDITS.md#imperial-war-museum-37--3-in-wikimedia-1945--40) | 37 (+ 3 di Wikimedia 1945) | PDM 1.0 |
+| [Arsip Kota & Akademik Belanda (PICRYL / Commons)](./ARCHIVAL_CREDITS.md#streekarchief-midden-holland-stadsarchief-deventer--dnpp-groningen-8) | 8 | PDM 1.0 |
+| [Perpustakaan Nasional RI & Wikimedia Commons](./ARCHIVAL_CREDITS.md#perpustakaan-nasional-ri--wikimedia-commons-2) | 2 | PDM 1.0 |
+| [Wikimedia Commons — "1945 Indonesia"](./ARCHIVAL_CREDITS.md#wikimedia-commons--1945-indonesia-30) | 30 | PDM 1.0 / CC0 / CC BY-SA 3.0 |
+| [Delpher (KB) & Pers Historis Pendamping 1945–1950](./ARCHIVAL_CREDITS.md#delpher-koninklijke-bibliotheek--companion-19451950-historical-press-15) | 15 | PDM 1.0 / CC BY 4.0 |
+| **Total Katalog Pembuka** | **320** (319 pindaian unik) | Lisensi terbuka |
+
+→ **Lihat daftar lengkap kredit per pelat & tautan kanonik:** [`ARCHIVAL_CREDITS.md`](./ARCHIVAL_CREDITS.md)
+
+---
+
 ## Tumpukan Teknologi
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Three.js, Lucide Icons
 - **Backend:** Express 4, `node:sqlite` bawaan Node.js 22+ (`DatabaseSync`), `tsx`
-- **Media:** Unggahan gambar `AVIF` / `WebP` / `PNG` / `JPEG` / `GIF` (`/uploads/*`), 304 pindaian arsip unik pembuka (`WebP` / `AVIF` / `JPEG` / `PNG`), atlas tekstur HTML5 Canvas 18×18 dinamis, serta kartu referensi katalog
+- **Media:** Unggahan gambar `AVIF` / `WebP` / `PNG` / `JPEG` / `GIF` (`/uploads/*`), 319 pindaian arsip unik pembuka (`WebP` / `AVIF` / `JPEG` / `PNG`), atlas tekstur HTML5 Canvas 18×18 dinamis, serta kartu referensi katalog
 - **Tipografi:** Barlow Condensed (judul/display), Plus Jakarta Sans (teks isi/UI), IBM Plex Mono (metadata katalog & angka tabular)
 
 ---
@@ -166,6 +204,12 @@ Dikelola di `server/db.ts` dengan `PRAGMA journal_mode = WAL` dan `PRAGMA foreig
 
 ```text
 .
+├── Dockerfile                         # Image multi-stage Node 22 Slim (non-root, volume /app/data, healthcheck)
+├── .dockerignore                      # Mengecualikan artefak dev, database lokal & rahasia dari konteks build
+├── docs/
+│   ├── spora45-banner.jpg             # Spanduk identitas merek horizontal SPORA 45
+│   ├── spora45-logo.png               # Lambang registrasi geometris persegi SPORA 45
+│   └── screenshots/                   # Tangkapan layar aplikasi langsung untuk README
 ├── server.ts                          # Server Express, rute API, sajian statis /uploads & middleware Vite
 ├── server/
 │   ├── db.ts                          # Skema node:sqlite, seeding, upgrade otomatis & helper CRUD transaksional
@@ -185,12 +229,13 @@ Dikelola di `server/db.ts` dengan `PRAGMA journal_mode = WAL` dan `PRAGMA foreig
 │   │   ├── expandedKitlv.ts           # 28 pelat perluasan terverifikasi CC BY 4.0 KITLV 1945–1949
 │   │   ├── expandedNationaalArchief.ts # 36 pelat perluasan terverifikasi CC0 1.0 Nationaal Archief 1946–1949
 │   │   ├── expandedLeiden.ts          # 27 pelat perluasan terverifikasi PDM 1.0 & CC BY 4.0 Perpustakaan Universitas Leiden
-│   │   └── expandedIwm.ts             # 24 pelat perluasan terverifikasi PDM 1.0 Imperial War Museum 1945–1946
+│   │   ├── expandedIwm.ts             # 24 pelat perluasan terverifikasi PDM 1.0 Imperial War Museum 1945–1946
+│   │   └── expandedDelpher.ts         # 5 pelat Delpher/KB + 10 sampul pers historis 1945–1950 terverifikasi
 │   ├── services/
 │   │   └── archiveApi.ts              # Klien fetch bertipe (arsip, unggahan, klaster, karya, pengaturan, impor)
 │   ├── utils/
 │   │   └── posterGenerator.ts         # Atlas tekstur karya dinamis 18×18 berbasis data untuk Three.js
-│   ├── assets/images/                 # 304 pindaian arsip Domain Publik, CC0 & CC BY 4.0 unik terverifikasi (1945–1950)
+│   ├── assets/images/                 # 319 pindaian arsip Domain Publik, CC0 & CC BY 4.0 unik terverifikasi (1945–1950)
 │   └── components/
 │       ├── SporaViewport.tsx          # Viewport 3D Three.js interaktif dengan pembaruan topologi langsung
 │       ├── BottomDock.tsx             # Bilah kontrol bawah yang dapat dilipat (tata letak, linimasa dinamis, aksi)
@@ -205,6 +250,7 @@ Dikelola di `server/db.ts` dengan `PRAGMA journal_mode = WAL` dan `PRAGMA foreig
 ├── DESIGN.md                          # Token desain & spesifikasi komponen yang dapat dibaca mesin
 ├── README.md                          # Dokumentasi proyek (Bahasa Inggris)
 ├── README.id.md                       # Dokumentasi proyek (Bahasa Indonesia)
+├── ARCHIVAL_CREDITS.md                # Kredit arsip lengkap 320 pelat & tautan sumber terverifikasi
 ├── .env.example                       # Templat variabel lingkungan server
 └── package.json                       # Skrip dan dependensi
 ```

@@ -4,6 +4,7 @@ import { EXPANDED_KITLV_PLATES } from './expandedKitlv';
 import { EXPANDED_NATIONAAL_ARCHIEF_PLATES } from './expandedNationaalArchief';
 import { EXPANDED_LEIDEN_PLATES } from './expandedLeiden';
 import { EXPANDED_IWM_PLATES } from './expandedIwm';
+import { EXPANDED_DELPHER_PLATES } from './expandedDelpher';
 
 export type LayoutMode = 'archive' | 'machine' | 'timeline';
 
@@ -3417,6 +3418,7 @@ export const ARCHIVE_PLATES: ArchivePlate[] = [
   ...EXPANDED_NATIONAAL_ARCHIEF_PLATES,
   ...EXPANDED_LEIDEN_PLATES,
   ...EXPANDED_IWM_PLATES,
+  ...EXPANDED_DELPHER_PLATES,
 ];
 
 // Keep starter series and archive summary counts strictly synchronized with actual ARCHIVE_PLATES

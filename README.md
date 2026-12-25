@@ -1,5 +1,9 @@
 **English** | [Bahasa Indonesia](./README.id.md)
 
+<p align="center">
+  <img src="./docs/spora45-banner.jpg" alt="SPORA 45 — 1945–1950 Indonesian Independence Archive" width="100%" />
+</p>
+
 # SPORA 45 — Reusable 3D Artwork Archive & Curation Platform
 
 *(Default Starter Collection: **Indonesian Independence Era Posters & Prints, 1945–1950**)*
@@ -10,13 +14,25 @@ Created and curated by **Adnuri Mohamidi**, built with collaborative software en
 
 ---
 
+## Screenshots
+
+| 3D Spatial Viewport (`Spheres` Mode) | Floating Photo-Mosaic (`Particles` Mode) |
+| :---: | :---: |
+| ![SPORA 45 3D spatial viewport in Spheres mode showing 10 interconnected clusters and 320 archival works](./docs/screenshots/spora45-desktop-viewport.jpg) | ![SPORA 45 3D spatial viewport in Particles mode displaying floating archival plates and filament links](./docs/screenshots/spora45-particles-mode.jpg) |
+
+| Bilingual Catalog Index (320 Works) | About & Archival Colophon |
+| :---: | :---: |
+| ![SPORA 45 Catalog Index modal displaying searchable 1945–1950 archival works with era filters](./docs/screenshots/spora45-archive-index.jpg) | ![SPORA 45 About modal featuring the geometric brand emblem, metrics, and archival overview](./docs/screenshots/spora45-about-modal.jpg) |
+
+---
+
 ## Key Features
 
 - **Reusable for Any Artwork Domain:**
   - Customize the **Archive Brand Title**, bilingual EN/ID **Subtitles**, **Curator Name**, **Footer Attribution**, **About Editorial Copy**, custom **Year Span (`1000–2100`)**, **Initial Focus Year**, and custom **Timeline Milestones** directly from the Admin workspace.
   - Switch between a **Clean Blank Starter Archive** (`Start Blank Archive`) for new collections, custom **JSON Collection Export / Import**, asset-complete **Open Knowledge Format (OKF v0.3)** `.zip`/Markdown dossier bundles (`index.md`, `log.md`, `series/*.md`, `artworks/*.md`, `assets/index.md`, and bundled images in `assets/`), or **Restore 1945 Showcase** anytime.
 - **Data-Driven 3D Spatial Viewport (Three.js / WebGL):**
-  - Multi-part cluster nodes wrapped in a dynamically generated **18×18 texture atlas** (`createArtworkAtlas`) built live from your SQLite artworks—compositing uploaded images, external `https://` artwork URLs, and the 304 unique bundled Public Domain/CC0/CC-BY archival scans (`.webp`/`.avif`/`.jpg`/`.png`) with zero mockup tiles—and surrounded by orbiting fragments and curved transmission filaments.
+  - Multi-part cluster nodes wrapped in a dynamically generated **18×18 texture atlas** (`createArtworkAtlas`) built live from your SQLite artworks—compositing uploaded images, external `https://` artwork URLs, and the 319 unique bundled Public Domain/CC0/CC-BY archival scans (`.webp`/`.avif`/`.jpg`/`.png`) with zero mockup tiles—and surrounded by orbiting fragments and curved transmission filaments.
   - **Dual Visualization Styles (`Spheres` | `Particles`):** Switch seamlessly in the bottom dock between solid specimen spheres and expansive **crisp floating photo-mosaic cards** with flowing filament particle streams and year-responsive swarm density, sharing a single uninterrupted WebGL scene.
   - Live topology updates automatically add, remove, or re-scale 3D clusters and refresh textures without reloading the page.
   - Real-time 3D spatial annotations comparing curatorial classification (`archive:`) against automated visual labeling (`machine:`).
@@ -40,11 +56,33 @@ Created and curated by **Adnuri Mohamidi**, built with collaborative software en
 
 ---
 
+## Verified Archival Image Credits & Source Links
+
+All **319 unique bundled archival scans** across the **320 starter plates** in `src/assets/images/` carry verified open licenses (**CC0 1.0**, **Public Domain Mark 1.0**, or **CC BY 4.0**), paired with direct canonical links to each holding institution.
+
+Because the complete catalog table spans 320 entries, the full provenance notes, repository summaries, and source links are maintained in **[`ARCHIVAL_CREDITS.md`](./ARCHIVAL_CREDITS.md)**.
+
+| Holding Institution / Repository | Plates | Licenses |
+| :--- | ---: | :--- |
+| [Nationaal Archief](./ARCHIVAL_CREDITS.md#nationaal-archief-74) | 74 (+ `NA-935-3394`) | CC0 1.0 |
+| [Leiden University Libraries](./ARCHIVAL_CREDITS.md#leiden-university-libraries-91) | 91 | PDM 1.0 / CC BY 4.0 |
+| [Rijksmuseum Amsterdam](./ARCHIVAL_CREDITS.md#rijksmuseum-amsterdam-63) | 63 | PDM 1.0 |
+| [Imperial War Museum](./ARCHIVAL_CREDITS.md#imperial-war-museum-37--3-in-wikimedia-1945--40) | 37 (+ 3 in Wikimedia 1945) | PDM 1.0 |
+| [Dutch Municipal & Academic Archives (PICRYL / Commons)](./ARCHIVAL_CREDITS.md#streekarchief-midden-holland-stadsarchief-deventer--dnpp-groningen-8) | 8 | PDM 1.0 |
+| [Perpustakaan Nasional RI & Wikimedia Commons](./ARCHIVAL_CREDITS.md#perpustakaan-nasional-ri--wikimedia-commons-2) | 2 | PDM 1.0 |
+| [Wikimedia Commons — "1945 Indonesia"](./ARCHIVAL_CREDITS.md#wikimedia-commons--1945-indonesia-30) | 30 | PDM 1.0 / CC0 / CC BY-SA 3.0 |
+| [Delpher (KB) & Companion 1945–1950 Historical Press](./ARCHIVAL_CREDITS.md#delpher-koninklijke-bibliotheek--companion-19451950-historical-press-15) | 15 | PDM 1.0 / CC BY 4.0 |
+| **Total Starter Catalog** | **320** (319 unique scans) | Open-licensed |
+
+→ **View full plate-by-plate credits & canonical links:** [`ARCHIVAL_CREDITS.md`](./ARCHIVAL_CREDITS.md)
+
+---
+
 ## Tech Stack
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Three.js, Lucide Icons
 - **Backend:** Express 4, Node.js 22+ built-in `node:sqlite` (`DatabaseSync`), `tsx`
-- **Media:** Uploaded `AVIF` / `WebP` / `PNG` / `JPEG` / `GIF` files (`/uploads/*`), 304 unique bundled archival scans (`WebP` / `AVIF` / `JPEG` / `PNG`), dynamic HTML5 Canvas 18×18 WebGL texture atlas, and catalog reference cards
+- **Media:** Uploaded `AVIF` / `WebP` / `PNG` / `JPEG` / `GIF` files (`/uploads/*`), 319 unique bundled archival scans (`WebP` / `AVIF` / `JPEG` / `PNG`), dynamic HTML5 Canvas 18×18 WebGL texture atlas, and catalog reference cards
 - **Typography:** Barlow Condensed (display), Plus Jakarta Sans (body/UI), IBM Plex Mono (catalog metadata & tabular figures)
 
 ---
@@ -166,6 +204,12 @@ Managed in `server/db.ts` with `PRAGMA journal_mode = WAL` and `PRAGMA foreign_k
 
 ```text
 .
+├── Dockerfile                         # Multi-stage Node 22 Slim image (non-root, /app/data volume, healthcheck)
+├── .dockerignore                      # Excludes dev artifacts, local DB data & secrets from build context
+├── docs/
+│   ├── spora45-banner.jpg             # SPORA 45 horizontal brand identity banner
+│   ├── spora45-logo.png               # SPORA 45 square geometric registration emblem
+│   └── screenshots/                   # Live rendered desktop screenshots for README
 ├── server.ts                          # Express server, API routes, /uploads static serving & Vite middleware
 ├── server/
 │   ├── db.ts                          # node:sqlite schema, seeding, auto-upgrade & transactional CRUD helpers
@@ -185,12 +229,13 @@ Managed in `server/db.ts` with `PRAGMA journal_mode = WAL` and `PRAGMA foreign_k
 │   │   ├── expandedKitlv.ts           # 28 verified CC BY 4.0 KITLV 1945–1949 expansion plates
 │   │   ├── expandedNationaalArchief.ts # 36 verified CC0 1.0 Nationaal Archief 1946–1949 expansion plates
 │   │   ├── expandedLeiden.ts          # 27 verified PDM 1.0 & CC BY 4.0 Leiden University Libraries expansion plates
-│   │   └── expandedIwm.ts             # 24 verified PDM 1.0 Imperial War Museum 1945–1946 expansion plates
+│   │   ├── expandedIwm.ts             # 24 verified PDM 1.0 Imperial War Museum 1945–1946 expansion plates
+│   │   └── expandedDelpher.ts         # 5 Delpher/KB + 10 companion 1945–1950 historical press front pages
 │   ├── services/
 │   │   └── archiveApi.ts              # Typed frontend API client (archive, uploads, clusters, plates, settings, import)
 │   ├── utils/
 │   │   └── posterGenerator.ts         # Data-driven 18×18 dynamic artwork texture atlas for Three.js
-│   ├── assets/images/                 # 304 verified Public Domain, CC0 & CC BY 4.0 archival scans (1945–1950)
+│   ├── assets/images/                 # 319 verified Public Domain, CC0 & CC BY 4.0 archival scans (1945–1950)
 │   └── components/
 │       ├── SporaViewport.tsx          # Interactive 3D Three.js cluster & filament viewport with live topology updates
 │       ├── BottomDock.tsx             # Collapsible control dock (layout switcher, dynamic timeline scrubber, actions)
@@ -205,6 +250,7 @@ Managed in `server/db.ts` with `PRAGMA journal_mode = WAL` and `PRAGMA foreign_k
 ├── DESIGN.md                          # Machine-readable design tokens & component spec
 ├── README.md                          # Project documentation (English)
 ├── README.id.md                       # Project documentation (Bahasa Indonesia)
+├── ARCHIVAL_CREDITS.md                # Full 320-plate verified archival credits & source links
 ├── .env.example                       # Server environment variable placeholders
 └── package.json                       # Scripts and dependencies
 ```

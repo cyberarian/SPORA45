@@ -37,11 +37,22 @@ export const AboutModal: React.FC<AboutModalProps> = ({
       <div className="w-full max-w-4xl max-h-[92dvh] sm:max-h-[88dvh] bg-[#0c0c11] border border-white/15 flex flex-col overflow-hidden">
         {/* Top Bar */}
         <div className="px-4 sm:px-8 py-4 sm:py-5 border-b border-white/10 flex items-center justify-between gap-3 sm:gap-4">
-          <div className="min-w-0">
-            <p className="font-mono text-xs text-[#f87171]">{t.about.kicker}</p>
-            <h2 className="mt-1 font-display text-2xl sm:text-4xl font-bold tracking-wide text-[#f2f0eb]">
-              {profile.siteTitle} — {subtitle}
-            </h2>
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            <img
+              src="/spora45-logo.png"
+              alt={`${profile.siteTitle} logo`}
+              width={512}
+              height={512}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-11 h-11 sm:w-14 sm:h-14 object-contain shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="font-mono text-xs text-[#f87171]">{t.about.kicker}</p>
+              <h2 className="mt-1 font-display text-2xl sm:text-4xl font-bold tracking-wide text-[#f2f0eb]">
+                {profile.siteTitle} — {subtitle}
+              </h2>
+            </div>
           </div>
           <button
             type="button"
