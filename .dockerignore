@@ -1,0 +1,34 @@
+# Version control
+.git
+.gitignore
+
+# Dependencies (installed inside the image)
+node_modules
+
+# Build output (rebuilt inside the image)
+dist
+
+# Local runtime data (SQLite DB, uploads) — persisted via volume at runtime
+data
+
+# Local tooling / editor / OS noise
+.aistudio
+.codegraph
+.freebuff
+.vite
+.vscode
+.idea
+.DS_Store
+*.log
+
+# Environment files
+.env*
+*.local
+
+# Docs not needed to build the image
+docs
+README.md
+README.id.md
+ARCHIVAL_CREDITS.md
+PRODUCT.md
+DESIGN.md
