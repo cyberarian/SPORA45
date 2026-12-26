@@ -8,7 +8,22 @@ import { EXPANDED_DELPHER_PLATES } from './expandedDelpher';
 
 export type LayoutMode = 'archive' | 'machine' | 'timeline';
 
-export type RenderStyle = 'spatial' | 'particles';
+export type RenderStyle =
+  | 'spatial'
+  | 'particles'
+  | 'filaments'
+  | 'slogans'
+  | 'constellation'
+  | 'rubix';
+
+export const RENDER_STYLES: readonly RenderStyle[] = [
+  'spatial',
+  'particles',
+  'filaments',
+  'slogans',
+  'constellation',
+  'rubix',
+];
 
 export type ProceduralMotif =
   | 'barricade'

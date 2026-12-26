@@ -3,26 +3,27 @@ import React, { useEffect, useRef } from 'react';
 interface NativeDialogProps {
   open: boolean;
   onClose: () => void;
-  ariaLabel: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
   className?: string;
   children: React.ReactNode;
 }
 
 /**
- * Native HTML <dialog> primitive aligned with Chrome Modern Web Guidance:
- * - Uses top-layer .showModal() (automatic inert background & focus trapping)
+ * Native HTML <dialog> primitive aligned with Modern Web Guidance:
+ * - Uses top-layer .showModal() (automatic inert background, focus trapping and focus return)
  * - Lets CSS [open] / :not([open]) control display so @starting-style transitions execute cleanly
- * - Supports closedby="any" + native cancel/close events and reliable focus restoration
+ * - Supports closedby="any" + native cancel/close events
  */
 export const NativeDialog: React.FC<NativeDialogProps> = ({
   open,
   onClose,
   ariaLabel,
+  ariaLabelledBy,
   className = '',
   children,
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -35,7 +36,6 @@ export const NativeDialog: React.FC<NativeDialogProps> = ({
 
     if (open) {
       if (!dialog.open) {
-        previousFocusRef.current = document.activeElement as HTMLElement | null;
         dialog.showModal();
       }
     } else if (dialog.open) {
@@ -48,8 +48,6 @@ export const NativeDialog: React.FC<NativeDialogProps> = ({
     if (!dialog) return;
 
     const handleNativeClose = () => {
-      previousFocusRef.current?.focus?.();
-      previousFocusRef.current = null;
       if (open) {
         onCloseRef.current();
       }
@@ -64,7 +62,8 @@ export const NativeDialog: React.FC<NativeDialogProps> = ({
   return (
     <dialog
       ref={dialogRef}
-      aria-label={ariaLabel}
+      aria-label={ariaLabelledBy ? undefined : ariaLabel}
+      aria-labelledby={ariaLabelledBy}
       {...({ closedby: 'any' } as Record<string, string>)}
       onCancel={(e) => {
         e.preventDefault();

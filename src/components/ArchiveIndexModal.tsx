@@ -137,14 +137,15 @@ export const ArchiveIndexModal: React.FC<ArchiveIndexModalProps> = ({
       open={open}
       onClose={onClose}
       ariaLabel={t.indexModal.ariaLabel(profile.siteTitle)}
+      ariaLabelledBy="index-dialog-title"
     >
       <div className="w-full max-w-6xl h-[94dvh] sm:h-[86dvh] bg-[#0c0c11] border border-white/15 flex flex-col overflow-hidden">
         {/* Modal Header */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#f2f0eb]">
+            <h1 id="index-dialog-title" className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#f2f0eb]">
               {t.indexModal.title(profile.siteTitle)}
-            </h2>
+            </h1>
             <p className="mt-0.5 font-mono text-xs text-[#9b98a1] tabular-nums">
               {t.indexModal.subtitle(
                 summary.totalSheets.toLocaleString(numberLocale),

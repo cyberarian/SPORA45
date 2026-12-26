@@ -110,31 +110,31 @@ export const ClusterDrawer: React.FC<ClusterDrawerProps> = ({
       </div>
 
       {/* Scrollable Archival Dossier Body */}
-      <div className="flex-1 overflow-y-auto archival-scroll px-4 sm:px-5 py-4 space-y-6">
+      <div className="flex-1 overflow-y-auto archival-scroll px-4 sm:px-5 pt-4 pb-24 sm:pb-28 space-y-6">
         {/* Quantitative Archival Summary */}
         <div className="grid grid-cols-3 gap-4 pb-4 border-b border-white/10 font-mono">
           <div>
-            <div className="text-[11px] text-[#9b98a1]">{t.drawer.sheets}</div>
+            <div className="text-[0.6875rem] text-[#9b98a1]">{t.drawer.sheets}</div>
             <div className="mt-0.5 text-base font-medium text-[#f2f0eb] tabular-nums">
               {cluster.sheetCount}
             </div>
-            <div className="text-[11px] text-[#9b98a1] tabular-nums">
+            <div className="text-[0.6875rem] text-[#9b98a1] tabular-nums">
               {t.drawer.datedCount(cluster.datedCount)}
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-[#9b98a1]">{t.drawer.peakYear}</div>
+            <div className="text-[0.6875rem] text-[#9b98a1]">{t.drawer.peakYear}</div>
             <div className="mt-0.5 text-base font-medium text-[#f2f0eb] tabular-nums">
               {cluster.peakYear}
             </div>
-            <div className="text-[11px] text-[#9b98a1]">{t.drawer.primarySurge}</div>
+            <div className="text-[0.6875rem] text-[#9b98a1]">{t.drawer.primarySurge}</div>
           </div>
           <div>
-            <div className="text-[11px] text-[#9b98a1]">{t.drawer.inYear(activeYear)}</div>
+            <div className="text-[0.6875rem] text-[#9b98a1]">{t.drawer.inYear(activeYear)}</div>
             <div className="mt-0.5 text-base font-medium text-[#f87171] tabular-nums">
               {currentVitality}%
             </div>
-            <div className="text-[11px] text-[#9b98a1]">{t.drawer.activeIndex}</div>
+            <div className="text-[0.6875rem] text-[#9b98a1]">{t.drawer.activeIndex}</div>
           </div>
         </div>
 
@@ -164,7 +164,7 @@ export const ClusterDrawer: React.FC<ClusterDrawerProps> = ({
             <h3 className="text-xs font-semibold text-[#f2f0eb]">
               {t.drawer.strainPersistence(profile.spanStart, profile.spanEnd)}
             </h3>
-            <span className="text-[11px] font-mono text-[#9b98a1]">
+            <span className="text-[0.6875rem] font-mono text-[#9b98a1]">
               {t.drawer.selectYear}
             </span>
           </div>
@@ -192,7 +192,7 @@ export const ClusterDrawer: React.FC<ClusterDrawerProps> = ({
                     />
                   </div>
                   <span
-                    className={`mt-1.5 font-mono text-[10px] tabular-nums ${
+                    className={`mt-1.5 font-mono text-[0.625rem] tabular-nums ${
                       isNear ? 'text-[#f87171] font-medium' : 'text-[#9b98a1]'
                     }`}
                   >
@@ -211,7 +211,7 @@ export const ClusterDrawer: React.FC<ClusterDrawerProps> = ({
               {t.drawer.documentedPlates(plates.length)}
             </h3>
             {plates.length > 0 && (
-              <span className="text-[11px] font-mono text-[#9b98a1]">
+              <span className="text-[0.6875rem] font-mono text-[#9b98a1]">
                 {t.drawer.selectToInspect}
               </span>
             )}
@@ -240,7 +240,7 @@ export const ClusterDrawer: React.FC<ClusterDrawerProps> = ({
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                       <div>
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#9b98a1]">
+                        <div className="flex items-center justify-between gap-2 text-[0.6875rem] font-mono text-[#9b98a1]">
                           <span className="tabular-nums">{plate.catalogCode}</span>
                           <span className="tabular-nums">
                             {formatPlatePublishDate(plate, locale, true)}
@@ -294,7 +294,7 @@ export const ClusterDrawer: React.FC<ClusterDrawerProps> = ({
                       <div className="text-xs font-mono text-[#d4d1c8] group-hover:text-[#f87171] transition-colors truncate">
                         {localizedLinked.archiveLabel}
                       </div>
-                      <div className="text-[11px] text-[#9b98a1] truncate">
+                      <div className="text-[0.6875rem] text-[#9b98a1] truncate">
                         {t.drawer.machinePrefix} {localizedLinked.machineLabel}
                       </div>
                     </div>

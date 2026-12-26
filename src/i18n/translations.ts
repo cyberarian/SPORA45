@@ -228,6 +228,7 @@ export interface TranslationDictionary {
   };
   viewport: {
     clusterLabelsAria: string;
+    canvasAria: string;
     machinePrefix: string;
     archivePrefix: string;
     contextLostTitle: string;
@@ -249,6 +250,10 @@ export interface TranslationDictionary {
     pauseTimelineAria: string;
     playTimelineAria: string;
     persistenceYearAria: string;
+    rubixScramble: string;
+    rubixSolve: string;
+    rubixActionTitle: string;
+    actionsAria: string;
     toggleLabelsTitle: string;
     labels: string;
     resetTitle: string;
@@ -262,6 +267,7 @@ export interface TranslationDictionary {
     adminTitle: string;
     admin: string;
     archiveIndex: string;
+    moreViews: string;
   };
   drawer: {
     ariaLabel: (title: string) => string;
@@ -620,6 +626,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     viewport: {
       clusterLabelsAria: 'Cluster spatial labels',
+      canvasAria: 'Interactive 3D archive view of artwork clusters',
       machinePrefix: 'machine:',
       archivePrefix: 'archive:',
       contextLostTitle: 'WebGL Viewport Paused',
@@ -642,13 +649,22 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       },
       renderStyleLabel: 'View',
       renderStyleAria: '3D cluster visualization style',
+      moreViews: 'More',
       renderStyles: {
         spatial: 'Spheres',
         particles: 'Particles',
+        filaments: 'Filaments',
+        slogans: 'Slogans',
+        constellation: 'Constellation',
+        rubix: 'Rubix',
       },
       pauseTimelineAria: 'Pause timeline sweep',
       playTimelineAria: 'Play timeline sweep',
       persistenceYearAria: 'Series persistence year',
+      rubixScramble: 'Scramble',
+      rubixSolve: 'Solve',
+      rubixActionTitle: 'Scramble or solve all Rubix cubes',
+      actionsAria: 'Dock action controls',
       toggleLabelsTitle: 'Toggle 3D taxonomy annotations',
       labels: 'Labels',
       resetTitle: 'Reset camera overview',
@@ -1045,6 +1061,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     viewport: {
       clusterLabelsAria: 'Label spasial klaster',
+      canvasAria: 'Tampilan arsip 3D interaktif dari klaster karya',
       machinePrefix: 'mesin:',
       archivePrefix: 'arsip:',
       contextLostTitle: 'Viewport WebGL Dijeda',
@@ -1067,13 +1084,22 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       },
       renderStyleLabel: 'Gaya',
       renderStyleAria: 'Gaya visualisasi klaster 3D',
+      moreViews: 'Lainnya',
       renderStyles: {
         spatial: 'Bola',
         particles: 'Partikel',
+        filaments: 'Filamen',
+        slogans: 'Slogan',
+        constellation: 'Konstelasi',
+        rubix: 'Rubix',
       },
       pauseTimelineAria: 'Jeda putaran linimasa',
       playTimelineAria: 'Putar linimasa',
       persistenceYearAria: 'Tahun persistensi seri',
+      rubixScramble: 'Acak',
+      rubixSolve: 'Selesaikan',
+      rubixActionTitle: 'Acak atau selesaikan semua kubus Rubix',
+      actionsAria: 'Kontrol aksi dock',
       toggleLabelsTitle: 'Tampilkan/sembunyikan anotasi taksonomi 3D',
       labels: 'Label',
       resetTitle: 'Atur ulang sudut kamera',

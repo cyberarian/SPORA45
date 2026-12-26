@@ -78,6 +78,7 @@ export const PlateLightbox: React.FC<PlateLightboxProps> = ({
       open={isOpen}
       onClose={onClose}
       ariaLabel={t.lightbox.ariaLabel(localizedPlate?.title)}
+      ariaLabelledBy="lightbox-dialog-title"
     >
       {plate && localizedPlate && (
         <div className="w-full max-w-5xl max-h-[94dvh] sm:max-h-[90dvh] bg-[#0d0d12] border border-white/15 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden">
@@ -132,16 +133,16 @@ export const PlateLightbox: React.FC<PlateLightboxProps> = ({
 
             <div className="flex-1 min-h-0 overflow-y-auto archival-scroll p-4 sm:p-6 space-y-5 sm:space-y-6">
               <div>
-                <h2 className="font-display text-2xl sm:text-4xl font-bold leading-tight text-[#f2f0eb]">
+                <h1 id="lightbox-dialog-title" className="font-display text-2xl sm:text-4xl font-bold leading-tight text-[#f2f0eb]">
                   {localizedPlate.title}
-                </h2>
+                </h1>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#b5b2aa] font-mono">
                   <span className="tabular-nums">
                     {formatPlatePublishDate(plate, locale, false)}
                   </span>
                   <span
                     title={`${t.lightbox.edtfLabel}: ${formatPlateEdtfDate(plate)}`}
-                    className="px-1.5 py-0.5 text-[11px] border border-white/15 bg-[#14141c] text-[#d4d1c8] tabular-nums"
+                    className="px-1.5 py-0.5 text-[0.6875rem] border border-white/15 bg-[#14141c] text-[#d4d1c8] tabular-nums"
                   >
                     EDTF {formatPlateEdtfDate(plate)}
                   </span>
@@ -193,13 +194,13 @@ export const PlateLightbox: React.FC<PlateLightboxProps> = ({
               {/* Technical Catalog Metadata Table */}
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-4 border-t border-white/10 text-xs">
                 <div>
-                  <dt className="font-mono text-[11px] text-[#9b98a1]">
+                  <dt className="font-mono text-[0.6875rem] text-[#9b98a1]">
                     {t.lightbox.medium}
                   </dt>
                   <dd className="mt-0.5 text-[#e4e1d8]">{localizedPlate.medium}</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[11px] text-[#9b98a1]">
+                  <dt className="font-mono text-[0.6875rem] text-[#9b98a1]">
                     {t.lightbox.dimensions}
                   </dt>
                   <dd className="mt-0.5 font-mono text-[#e4e1d8] tabular-nums">
@@ -207,7 +208,7 @@ export const PlateLightbox: React.FC<PlateLightboxProps> = ({
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[11px] text-[#9b98a1]">
+                  <dt className="font-mono text-[0.6875rem] text-[#9b98a1]">
                     {t.lightbox.archivalReference}
                   </dt>
                   <dd className="mt-0.5 text-[#e4e1d8]">{localizedPlate.repository}</dd>
@@ -217,7 +218,7 @@ export const PlateLightbox: React.FC<PlateLightboxProps> = ({
                   const rightsLabel = locale === 'id' ? rights.labelId : rights.labelEn;
                   return (
                     <div>
-                      <dt className="font-mono text-[11px] text-[#9b98a1]">
+                      <dt className="font-mono text-[0.6875rem] text-[#9b98a1]">
                         {t.lightbox.rightsLabel}
                       </dt>
                       <dd className="mt-0.5">
@@ -242,7 +243,7 @@ export const PlateLightbox: React.FC<PlateLightboxProps> = ({
                   if (!safeOriginUrl) return null;
                   return (
                     <div>
-                      <dt className="font-mono text-[11px] text-[#9b98a1]">
+                      <dt className="font-mono text-[0.6875rem] text-[#9b98a1]">
                         {t.lightbox.originBacklinkLabel}
                       </dt>
                       <dd className="mt-0.5">
@@ -260,7 +261,7 @@ export const PlateLightbox: React.FC<PlateLightboxProps> = ({
                   );
                 })()}
                 <div>
-                  <dt className="font-mono text-[11px] text-[#9b98a1]">
+                  <dt className="font-mono text-[0.6875rem] text-[#9b98a1]">
                     Dublin Core / Schema.org
                   </dt>
                   <dd className="mt-0.5">
@@ -277,7 +278,7 @@ export const PlateLightbox: React.FC<PlateLightboxProps> = ({
                 </div>
                 {cluster && localizedCluster && (
                   <div>
-                    <dt className="font-mono text-[11px] text-[#9b98a1]">
+                    <dt className="font-mono text-[0.6875rem] text-[#9b98a1]">
                       {t.lightbox.strainCluster}
                     </dt>
                     <dd className="mt-0.5">

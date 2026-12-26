@@ -223,6 +223,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
       open={open}
       onClose={onClose}
       ariaLabel={t.calendar.ariaLabel(profile.siteTitle)}
+      ariaLabelledBy="calendar-dialog-title"
     >
       <div className="w-full max-w-6xl h-[94dvh] sm:h-[88dvh] bg-[#0c0c11] border border-white/15 flex flex-col overflow-hidden">
         {/* Header */}
@@ -230,9 +231,9 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
           <div className="flex items-start gap-3 min-w-0">
             <CalendarIcon className="w-5 h-5 text-[#f87171] mt-1 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#f2f0eb] leading-none">
+              <h1 id="calendar-dialog-title" className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#f2f0eb] leading-none">
                 {t.calendar.title(profile.siteTitle)}
-              </h2>
+              </h1>
               <p className="mt-1 font-mono text-xs text-[#9b98a1] tabular-nums">
                 {t.calendar.subtitle(stats.fullDated, stats.partialOrUndated)}
               </p>

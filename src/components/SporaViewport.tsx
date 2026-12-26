@@ -13,6 +13,23 @@ import {
   getClusterPersistenceAtYear,
 } from '../data/reformasiArchive';
 import { createArtworkAtlas, PosterAtlasHandle } from '../utils/posterGenerator';
+import {
+  createConstellationLayer,
+  createFilamentsLayer,
+  createRadialGlowTexture,
+  createSloganWallLayer,
+  getSloganSlotFromUv,
+  type AestheticFrame,
+  type ConstellationLayerHandle,
+  type FilamentsLayerHandle,
+  type SloganWallLayerHandle,
+} from '../utils/aestheticLayers';
+import {
+  createRubixLayer,
+  createRubixPersistedState,
+  type RubixLayerHandle,
+  type RubixPersistedState,
+} from '../utils/rubixCube';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedPlate } from '../i18n/plateLocalization';
 import { getLocalizedClusterField } from '../i18n/translations';
@@ -31,6 +48,8 @@ interface SporaViewportProps {
   onSelectPlate: (plate: ArchivePlate) => void;
   resetSignal: number;
   showLabels: boolean;
+  rubixCommand: { type: 'scramble' | 'solve'; id: number } | null;
+  onRubixSolvedChange: (solved: boolean) => void;
 }
 
 interface HoveredTileInfo {
@@ -145,6 +164,8 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
   onSelectPlate,
   resetSignal,
   showLabels,
+  rubixCommand,
+  onRubixSolvedChange,
 }) => {
   const { locale, t } = useLanguage();
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -165,10 +186,15 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
   const onSelectRef = useRef(onSelectCluster);
   const onSelectPlateRef = useRef(onSelectPlate);
   const showLabelsRef = useRef(showLabels);
+  const onRubixSolvedChangeRef = useRef(onRubixSolvedChange);
+  const rubixActionRef = useRef<((type: 'scramble' | 'solve') => void) | null>(null);
+  const rubixStateRef = useRef<RubixPersistedState>(createRubixPersistedState());
 
   const atlasHandleRef = useRef<PosterAtlasHandle | null>(null);
   const rebuildGraphRef = useRef<((nextClusters: StrainCluster[]) => void) | null>(null);
   const refreshMosaicTilesRef = useRef<(() => void) | null>(null);
+  const rebuildAestheticRef = useRef<(() => void) | null>(null);
+  const localeRef = useRef(locale);
 
   const cameraGoalRef = useRef<{
     active: boolean;
@@ -219,12 +245,44 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
   }, [artworkSignature, plates]);
 
   useEffect(() => {
+    localeRef.current = locale;
+    if (rebuildAestheticRef.current) {
+      rebuildAestheticRef.current();
+    }
+  }, [locale]);
+
+  useEffect(() => {
     layoutModeRef.current = layoutMode;
   }, [layoutMode]);
 
   useEffect(() => {
+    const previousStyle = renderStyleRef.current;
     renderStyleRef.current = renderStyle;
+    if (renderStyle === 'rubix' || previousStyle === 'rubix') {
+      const container = mountRef.current;
+      const w = container?.clientWidth || window.innerWidth;
+      const h = container?.clientHeight || window.innerHeight;
+      if (renderStyle === 'rubix') {
+        // Frame all series cubes, a bit wider than the sphere overview
+        cameraGoalRef.current.target.set(0, 0, 0);
+        cameraGoalRef.current.pos.set(0, 0.9, getOverviewCameraZ(w, h) * 1.08);
+      } else {
+        // Return to the archive overview when leaving the cube
+        cameraGoalRef.current.target.set(0, 0, 0);
+        cameraGoalRef.current.pos.set(0, 0.6, getOverviewCameraZ(w, h));
+      }
+      cameraGoalRef.current.active = true;
+    }
   }, [renderStyle]);
+
+  useEffect(() => {
+    onRubixSolvedChangeRef.current = onRubixSolvedChange;
+  }, [onRubixSolvedChange]);
+
+  useEffect(() => {
+    if (!rubixCommand) return;
+    rubixActionRef.current?.(rubixCommand.type);
+  }, [rubixCommand]);
 
   useEffect(() => {
     activeYearRef.current = activeYear;
@@ -232,18 +290,40 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
 
   useEffect(() => {
     selectedIdRef.current = selectedClusterId;
-    if (selectedClusterId) {
-      const targetCluster = clustersRef.current.find((c) => c.id === selectedClusterId);
+    const targetCluster = selectedClusterId
+      ? clustersRef.current.find((c) => c.id === selectedClusterId)
+      : null;
+
+    if (renderStyleRef.current === 'rubix') {
+      // Fly to the clicked series cube; closing the drawer returns to all cubes
+      const container = mountRef.current;
+      const w = container?.clientWidth || window.innerWidth;
+      const h = container?.clientHeight || window.innerHeight;
       if (targetCluster) {
         const [x, y, z] = targetCluster.positions[layoutModeRef.current];
-        cameraGoalRef.current.target.set(x + 0.65, y, z);
+        cameraGoalRef.current.target.set(x, y, z);
         cameraGoalRef.current.pos.set(
-          x + 0.9,
-          y + 0.45,
-          z + Math.max(5.2, targetCluster.radius * 3.4)
+          x + 0.6,
+          y + 0.9,
+          z + Math.max(7.4, getOverviewCameraZ(w, h) * 0.5)
         );
-        cameraGoalRef.current.active = true;
+      } else {
+        cameraGoalRef.current.target.set(0, 0, 0);
+        cameraGoalRef.current.pos.set(0, 0.9, getOverviewCameraZ(w, h) * 1.08);
       }
+      cameraGoalRef.current.active = true;
+      return;
+    }
+
+    if (targetCluster) {
+      const [x, y, z] = targetCluster.positions[layoutModeRef.current];
+      cameraGoalRef.current.target.set(x + 0.65, y, z);
+      cameraGoalRef.current.pos.set(
+        x + 0.9,
+        y + 0.45,
+        z + Math.max(5.2, targetCluster.radius * 3.4)
+      );
+      cameraGoalRef.current.active = true;
     }
   }, [selectedClusterId]);
 
@@ -258,6 +338,12 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
   useEffect(() => {
     showLabelsRef.current = showLabels;
   }, [showLabels]);
+
+  // Keep the canvas text alternative in the active language
+  useEffect(() => {
+    const canvas = mountRef.current?.querySelector('canvas');
+    if (canvas) canvas.setAttribute('aria-label', t.viewport.canvasAria);
+  }, [t]);
 
   useEffect(() => {
     if (resetSignal > 0) {
@@ -315,6 +401,9 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
     const handleContextRestored = () => {
       setContextLost(false);
     };
+    // Text alternative for the WebGL canvas (cluster labels also exist as real buttons)
+    renderer.domElement.setAttribute('role', 'img');
+    renderer.domElement.setAttribute('aria-label', t.viewport.canvasAria);
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored, false);
 
@@ -491,6 +580,12 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
     scene.add(clusterRoot);
     const filamentGroup = new THREE.Group();
     scene.add(filamentGroup);
+
+    const filamentGlowTexture = createRadialGlowTexture(128);
+    let sloganLayer: SloganWallLayerHandle | null = null;
+    let constellationLayer: ConstellationLayerHandle | null = null;
+    let filamentsLayer: FilamentsLayerHandle | null = null;
+    let rubixLayer: RubixLayerHandle | null = null;
 
     let rigs: ClusterRig[] = [];
     let clickableTargets: THREE.Object3D[] = [];
@@ -894,7 +989,87 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
     };
 
     buildSceneGraph(clustersRef.current);
-    rebuildGraphRef.current = buildSceneGraph;
+
+    const disposeAestheticLayers = () => {
+      if (sloganLayer) {
+        scene.remove(sloganLayer.group);
+        sloganLayer.dispose();
+        sloganLayer = null;
+      }
+      if (constellationLayer) {
+        scene.remove(constellationLayer.group);
+        constellationLayer.dispose();
+        constellationLayer = null;
+      }
+      if (filamentsLayer) {
+        scene.remove(filamentsLayer.group);
+        filamentsLayer.dispose();
+        filamentsLayer = null;
+      }
+      if (rubixLayer) {
+        scene.remove(rubixLayer.group);
+        rubixLayer.dispose();
+        rubixLayer = null;
+      }
+      rubixActionRef.current = null;
+      clickableTargets = clickableTargets.filter(
+        (obj) =>
+          obj.userData.meshKind !== 'slogan' &&
+          !String(obj.userData.meshKind ?? '').startsWith('rubix-')
+      );
+    };
+
+    const buildAestheticLayers = () => {
+      disposeAestheticLayers();
+      const currentClusters = clustersRef.current;
+      const currentPlates = platesRef.current;
+
+      filamentsLayer = createFilamentsLayer(currentClusters, filamentGlowTexture);
+      scene.add(filamentsLayer.group);
+
+      sloganLayer = createSloganWallLayer(
+        currentClusters,
+        currentPlates,
+        localeRef.current,
+        maxAniso
+      );
+      scene.add(sloganLayer.group);
+      for (const pickable of sloganLayer.pickables) {
+        clickableTargets.push(pickable);
+      }
+
+      constellationLayer = createConstellationLayer(
+        currentClusters,
+        currentPlates,
+        renderer.getPixelRatio()
+      );
+      scene.add(constellationLayer.group);
+
+      rubixLayer = createRubixLayer(
+        currentClusters,
+        currentPlates,
+        rubixStateRef.current,
+        layoutModeRef.current,
+        (solved) => onRubixSolvedChangeRef.current(solved),
+        maxAniso
+      );
+      scene.add(rubixLayer.group);
+      for (const pickable of rubixLayer.pickables) {
+        clickableTargets.push(pickable);
+      }
+      rubixActionRef.current = (type) => {
+        if (!rubixLayer) return;
+        if (type === 'scramble') rubixLayer.scramble();
+        else rubixLayer.solve();
+      };
+    };
+
+    buildAestheticLayers();
+    rebuildAestheticRef.current = buildAestheticLayers;
+    rebuildGraphRef.current = (nextClusters) => {
+      buildSceneGraph(nextClusters);
+      buildAestheticLayers();
+    };
     refreshMosaicTilesRef.current = () => {
       const needsCapacityGrowth = rigs.some((rig) => {
         const illustratedCount = platesRef.current.filter(
@@ -904,10 +1079,24 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
       });
       if (needsCapacityGrowth) {
         buildSceneGraph(clustersRef.current);
-        return;
+      } else {
+        rigs.forEach(assignClusterTilesForRig);
       }
-      rigs.forEach(assignClusterTilesForRig);
+      buildAestheticLayers();
     };
+
+    // Re-render the broadside typography once display/mono webfonts are ready
+    if (typeof document !== 'undefined' && document.fonts) {
+      document.fonts.ready
+        .then(() => {
+          if (rebuildAestheticRef.current === buildAestheticLayers) {
+            buildAestheticLayers();
+          }
+        })
+        .catch(() => {
+          // Font loading failure keeps fallback canvas type; layer stays usable
+        });
+    }
 
     // Subtle deep-space dust motes for atmospheric spatial depth
     const dustCount = 260;
@@ -931,7 +1120,12 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
     scene.add(dustPoints);
 
     // Helper to update quadratic filament curves cleanly without GC
-    const updateFilamentGeometry = (edge: FilamentEdge, elapsed: number) => {
+    const updateFilamentGeometry = (
+      edge: FilamentEdge,
+      elapsed: number,
+      filamentPresence: number,
+      filamentVisibility: number
+    ) => {
       const rigA = rigs[edge.sourceIdx];
       const rigB = rigs[edge.targetIdx];
       if (!rigA || !rigB) return;
@@ -964,13 +1158,18 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
         }
         attr.needsUpdate = true;
 
-        const baseOp = sIdx === 0 ? 0.38 : 0.2;
+        const baseOp =
+          (sIdx === 0 ? 0.38 : 0.2) +
+          filamentPresence * (sIdx === 0 ? 0.42 : 0.26);
         if (activeFocus) {
-          strand.material.opacity = isConnected
-            ? Math.min(0.88, (baseOp + 0.36) * (0.55 + edgeVitality * 0.55))
-            : baseOp * 0.22;
+          strand.material.opacity =
+            filamentVisibility *
+            (isConnected
+              ? Math.min(0.96, (baseOp + 0.36) * (0.55 + edgeVitality * 0.55))
+              : baseOp * 0.22);
         } else {
-          strand.material.opacity = baseOp * (0.42 + edgeVitality * 0.72);
+          strand.material.opacity =
+            filamentVisibility * baseOp * (0.42 + edgeVitality * 0.72);
         }
       });
 
@@ -987,12 +1186,15 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
         inv * inv * p0.y + 2 * inv * t * _vMid.y + t * t * p2.y,
         inv * inv * p0.z + 2 * inv * t * _vMid.z + t * t * p2.z
       );
+      edge.pulseMesh.scale.setScalar(1 + filamentPresence * 1.5);
       edge.pulseMesh.rotation.set(elapsed, elapsed * 1.2, 0);
-      edge.pulseMat.opacity = activeFocus
-        ? isConnected
-          ? 0.92
-          : 0.08
-        : 0.35 + edgeVitality * 0.5;
+      edge.pulseMat.opacity =
+        filamentVisibility *
+        (activeFocus
+          ? isConnected
+            ? 0.92
+            : 0.08
+          : Math.min(1, 0.35 + edgeVitality * 0.5 + filamentPresence * 0.22));
     };
 
     // Layer-1 raycasting
@@ -1013,6 +1215,37 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
       const visibleTargets = clickableTargets.filter((obj) => obj.visible);
       const hits = raycaster.intersectObjects(visibleTargets, false);
       if (hits.length === 0) return null;
+
+      // Rubix cube mode: only cube stickers and cubies answer clicks
+      if (renderStyleRef.current === 'rubix') {
+        const rubixHit = hits.find((h) =>
+          String(h.object.userData.meshKind ?? '').startsWith('rubix-')
+        );
+        if (!rubixHit) return null;
+        const plateId = (rubixHit.object.userData.plateId as string | null) ?? null;
+        return {
+          clusterId: rubixHit.object.userData.clusterId as string,
+          plateId,
+        };
+      }
+
+      // Billboard slogan broadsides: resolve the exact slogan row from the plane UV
+      const sloganHit = hits.find((h) => h.object.userData.meshKind === 'slogan');
+      if (sloganHit) {
+        const slotCount = (sloganHit.object.userData.slotCount as number) ?? 0;
+        const sloganPlateIds = sloganHit.object.userData.plateIds as string[] | undefined;
+        let plateId: string | null = null;
+        if (sloganHit.uv) {
+          const slot = getSloganSlotFromUv(sloganHit.uv.y, slotCount);
+          if (slot !== null && sloganPlateIds) {
+            plateId = sloganPlateIds[slot] ?? null;
+          }
+        }
+        return {
+          clusterId: sloganHit.object.userData.clusterId as string,
+          plateId,
+        };
+      }
 
       // In Sphere mode, coreMesh is opaque obsidian; in Mosaic mode, coreMesh is hidden.
       const firstOpaqueCoreHit = hits.find((h) => h.object.userData.meshKind === 'core');
@@ -1116,7 +1349,21 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
       if (picked.plateId) {
         const plate = platesRef.current.find((p) => p.id === picked.plateId);
         if (plate) {
-          onSelectPlateRef.current(plate);
+          // Wait for the gesture's native click to finish before opening the
+          // modal, otherwise closedby="any" light-dismiss closes it instantly.
+          // A click capture listener handles delayed click dispatch under load;
+          // the timer is a safety net for environments without a follow-up click.
+          let fallbackTimer = 0;
+          const openDeferred = () => {
+            window.removeEventListener('click', onGestureClick, true);
+            window.clearTimeout(fallbackTimer);
+            window.setTimeout(() => {
+              onSelectPlateRef.current(plate);
+            }, 0);
+          };
+          const onGestureClick = () => openDeferred();
+          window.addEventListener('click', onGestureClick, true);
+          fallbackTimer = window.setTimeout(openDeferred, 700);
           return;
         }
       }
@@ -1146,6 +1393,25 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
     let frameId = 0;
     let isDisposed = false;
     let styleBlend = renderStyleRef.current === 'particles' ? 1 : 0;
+    const aestheticPresence = {
+      filaments: renderStyleRef.current === 'filaments' ? 1 : 0,
+      slogans: renderStyleRef.current === 'slogans' ? 1 : 0,
+      constellation: renderStyleRef.current === 'constellation' ? 1 : 0,
+      rubix: renderStyleRef.current === 'rubix' ? 1 : 0,
+    };
+    const rigPositions: THREE.Vector3[] = [];
+    const aestheticFrame: AestheticFrame = {
+      elapsed: 0,
+      delta: 0,
+      motionFactor: 1,
+      activeYear: activeYearRef.current,
+      selectedId: null,
+      hoveredId: null,
+      reducedMotion: prefersReducedMotion,
+      cameraQuaternion: camera.quaternion,
+      positions: rigPositions,
+    };
+    const easePresence = (p: number) => p * p * (3 - 2 * p);
 
     const afterDraw = (cb: () => void) => {
       if (isDisposed) return;
@@ -1172,18 +1438,65 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
       if (isDisposed) return;
       const delta = Math.min(clock.getDelta(), 0.08);
       const elapsed = clock.getElapsedTime();
-      const motionFactor = prefersReducedMotion ? 0.08 : 1;
+      const motionFactor = prefersReducedMotion ? 0 : 1;
 
-      const targetBlend = renderStyleRef.current === 'particles' ? 1 : 0;
+      const currentStyle = renderStyleRef.current;
+      const targetBlend = currentStyle === 'particles' ? 1 : 0;
+      const targetFilaments = currentStyle === 'filaments' ? 1 : 0;
+      const targetSlogans = currentStyle === 'slogans' ? 1 : 0;
+      const targetConstellation = currentStyle === 'constellation' ? 1 : 0;
+      const targetRubix = currentStyle === 'rubix' ? 1 : 0;
       if (prefersReducedMotion) {
         styleBlend = targetBlend;
+        aestheticPresence.filaments = targetFilaments;
+        aestheticPresence.slogans = targetSlogans;
+        aestheticPresence.constellation = targetConstellation;
+        aestheticPresence.rubix = targetRubix;
       } else {
         styleBlend = THREE.MathUtils.damp(styleBlend, targetBlend, 5.4, delta);
         if (Math.abs(styleBlend - targetBlend) < 0.002) {
           styleBlend = targetBlend;
         }
+        const dampPresence = (current: number, target: number) => {
+          const next = THREE.MathUtils.damp(current, target, 4.8, delta);
+          return Math.abs(next - target) < 0.002 ? target : next;
+        };
+        aestheticPresence.filaments = dampPresence(
+          aestheticPresence.filaments,
+          targetFilaments
+        );
+        aestheticPresence.slogans = dampPresence(
+          aestheticPresence.slogans,
+          targetSlogans
+        );
+        aestheticPresence.constellation = dampPresence(
+          aestheticPresence.constellation,
+          targetConstellation
+        );
+        aestheticPresence.rubix = dampPresence(
+          aestheticPresence.rubix,
+          targetRubix
+        );
       }
       const smoothBlend = styleBlend * styleBlend * (3 - 2 * styleBlend);
+      const presenceFilaments = aestheticPresence.filaments;
+      const presenceSlogans = aestheticPresence.slogans;
+      const presenceConstellation = aestheticPresence.constellation;
+      const presenceRubix = aestheticPresence.rubix;
+      const easedFilaments = easePresence(presenceFilaments);
+      const easedSlogans = easePresence(presenceSlogans);
+      const easedConstellation = easePresence(presenceConstellation);
+      const easedRubix = easePresence(presenceRubix);
+      const legacyAlpha =
+        1 -
+        easePresence(
+          Math.max(presenceFilaments, presenceSlogans, presenceConstellation, presenceRubix)
+        );
+      const filamentVisibility = Math.max(
+        1 - easePresence(Math.max(presenceSlogans, presenceConstellation, presenceRubix)),
+        presenceFilaments
+      );
+      filamentGroup.visible = filamentVisibility > 0.015;
 
       if (cameraGoalRef.current.active) {
         if (prefersReducedMotion) {
@@ -1217,6 +1530,7 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
       const year = activeYearRef.current;
       const activeFocus = selectedIdRef.current || hoveredIdRef.current;
 
+      const placedLabels: Array<{ x: number; y: number }> = [];
       rigs.forEach((rig, idx) => {
         const liveCluster = clustersRef.current[idx] ?? rig.cluster;
         const [tx, ty, tz] = liveCluster.positions[mode];
@@ -1241,30 +1555,59 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
         rig.currentScale = THREE.MathUtils.damp(rig.currentScale, targetScale, 5.2, delta);
         rig.group.scale.setScalar(rig.currentScale);
 
-        rig.proxyMesh.scale.setScalar(liveCluster.radius * (1 + smoothBlend * 0.68));
+        rig.proxyMesh.scale.setScalar(
+          liveCluster.radius *
+            (1 +
+              smoothBlend * 0.68 +
+              presenceSlogans * 0.35 +
+              presenceConstellation * 0.55)
+        );
 
-        // 1. Spatial Specimen Sphere Rig (scales down cleanly into particle cloud)
-        const showSpatial = smoothBlend < 0.985;
-        rig.coreMesh.visible = showSpatial;
+        // 1. Spatial Specimen Sphere Rig (fades out into particles or a new aesthetic mode)
+        const showSpatial = smoothBlend < 0.985 && legacyAlpha > 0.015;
+        const showFilamentCore = presenceFilaments > 0.015;
+        const spatialCoreScale = (1 - smoothBlend) * legacyAlpha;
+        const filamentCoreScale = easedFilaments * 0.13;
+
+        rig.coreMesh.visible =
+          (showSpatial && spatialCoreScale > 0.001) || showFilamentCore;
         rig.capsidMesh.visible = showSpatial && rig.capsidMesh.count > 0;
         rig.sporeMesh.visible = showSpatial;
 
+        if (rig.coreMesh.visible) {
+          rig.coreMesh.scale.setScalar(
+            liveCluster.radius * (0.97 * spatialCoreScale + filamentCoreScale)
+          );
+        }
+
+        const filamentPulse = prefersReducedMotion
+          ? 0.5
+          : 0.5 + 0.5 * Math.sin(elapsed * 1.9 * motionFactor + idx * 1.3);
+        const spatialEmissive = showSpatial
+          ? isSelected
+            ? 1.25
+            : isHovered
+              ? 0.9
+              : 0.22 + persistence * 0.35
+          : 0;
+        const filamentEmissive =
+          easedFilaments *
+          ((isSelected ? 5.0 : isHovered ? 4.4 : 2.8 + persistence * 1.8) +
+            filamentPulse * 0.9);
+        rig.coreMat.emissiveIntensity = THREE.MathUtils.damp(
+          rig.coreMat.emissiveIntensity,
+          spatialEmissive + filamentEmissive,
+          6,
+          delta
+        );
+
         if (showSpatial) {
-          const spatialScale = 1 - smoothBlend;
-          rig.coreMesh.scale.setScalar(liveCluster.radius * 0.97 * spatialScale);
+          const spatialScale = spatialCoreScale;
           rig.capsidMesh.scale.setScalar(spatialScale);
           rig.sporeMesh.scale.setScalar(spatialScale);
 
           rig.capsidMesh.rotation.y += delta * rig.spinSpeed * motionFactor;
           rig.capsidMesh.rotation.x = Math.sin(elapsed * 0.22 * motionFactor + idx) * 0.14;
-
-          const targetEmissive = isSelected ? 1.25 : isHovered ? 0.9 : 0.22 + persistence * 0.35;
-          rig.coreMat.emissiveIntensity = THREE.MathUtils.damp(
-            rig.coreMat.emissiveIntensity,
-            targetEmissive,
-            6,
-            delta
-          );
 
           for (let s = 0; s < rig.sporeSeeds.length; s++) {
             const seed = rig.sporeSeeds[s];
@@ -1287,13 +1630,17 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
         }
 
         // 2. Crisp Floating Photo-Mosaic Card Cloud
-        const showMosaic = smoothBlend > 0.015 && rig.mosaicMesh.count > 0;
+        const showMosaic =
+          smoothBlend > 0.015 && legacyAlpha > 0.015 && rig.mosaicMesh.count > 0;
         rig.mosaicMesh.visible = showMosaic;
         if (showMosaic) {
           const yearSpread = 1.24 - persistence * 0.26;
           const focusBoost = isSelected ? 1.16 : isHovered ? 1.1 : 1.0;
           const cardScaleFactor =
-            (0.18 + 0.82 * smoothBlend) * (0.82 + persistence * 0.34) * focusBoost;
+            (0.18 + 0.82 * smoothBlend) *
+            legacyAlpha *
+            (0.82 + persistence * 0.34) *
+            focusBoost;
           const baseSphereDist = liveCluster.radius * 0.92;
 
           for (let m = 0; m < rig.mosaicMesh.count; m++) {
@@ -1338,7 +1685,14 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
             labelEl.style.pointerEvents = 'none';
           } else {
             _proj.copy(rig.currentPos);
-            _proj.y += liveCluster.radius * rig.currentScale * (1.02 + smoothBlend * 0.35);
+            const labelLift = Math.max(
+              0.45,
+              1.02 +
+                smoothBlend * 0.35 +
+                easedSlogans * 1.0 -
+                easedFilaments * 0.55
+            );
+            _proj.y += liveCluster.radius * rig.currentScale * labelLift;
             _proj.x += liveCluster.radius * rig.currentScale * 0.52;
             _proj.project(camera);
 
@@ -1346,10 +1700,15 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
             const sx = (_proj.x * 0.5 + 0.5) * w;
             const sy = (-_proj.y * 0.5 + 0.5) * h;
 
+            const forceLabel = isSelected || isHovered;
             if (!isInFront || sx < -120 || sx > w + 120 || sy < -60 || sy > h + 60) {
               labelEl.style.opacity = '0';
               labelEl.style.pointerEvents = 'none';
+            } else if (!forceLabel && placedLabels.some((p) => Math.abs(p.x - sx) < 150 && Math.abs(p.y - sy) < 26)) {
+              labelEl.style.opacity = '0';
+              labelEl.style.pointerEvents = 'none';
             } else {
+              if (!forceLabel) placedLabels.push({ x: sx, y: sy });
               const isRelated =
                 activeFocus !== null &&
                 (liveCluster.id === activeFocus ||
@@ -1362,23 +1721,60 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
                     : 0.3
                 : 0.56 + persistence * 0.38;
 
-              labelEl.style.opacity = opacity.toFixed(3);
-              labelEl.style.pointerEvents = 'auto';
+              const labelOpacity =
+                opacity * (activeFocus ? 1 : 1 - easedSlogans * 0.3) * (1 - easedRubix);
+              labelEl.style.opacity = labelOpacity.toFixed(3);
+              labelEl.style.pointerEvents = labelOpacity < 0.05 ? 'none' : 'auto';
               labelEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
             }
           }
         }
       });
 
+      rigPositions.length = rigs.length;
+      for (let r = 0; r < rigs.length; r++) {
+        rigPositions[r] = rigs[r].currentPos;
+      }
+      aestheticFrame.elapsed = elapsed;
+      aestheticFrame.delta = delta;
+      aestheticFrame.motionFactor = motionFactor;
+      aestheticFrame.activeYear = year;
+      aestheticFrame.selectedId = selectedIdRef.current;
+      aestheticFrame.hoveredId = hoveredIdRef.current;
+      aestheticFrame.reducedMotion = prefersReducedMotion;
+
+      if (filamentsLayer) {
+        filamentsLayer.update(aestheticFrame, presenceFilaments);
+      }
+      if (sloganLayer) {
+        sloganLayer.update(aestheticFrame, presenceSlogans);
+      }
+      if (constellationLayer) {
+        constellationLayer.update(aestheticFrame, presenceConstellation);
+      }
+      if (rubixLayer) {
+        rubixLayer.update(aestheticFrame, presenceRubix, layoutModeRef.current);
+      }
+
       for (let i = 0; i < filamentEdges.length; i++) {
-        updateFilamentGeometry(filamentEdges[i], elapsed * motionFactor);
+        updateFilamentGeometry(
+          filamentEdges[i],
+          elapsed * motionFactor,
+          easedFilaments,
+          filamentVisibility
+        );
       }
 
       if (filamentStreamMesh) {
-        const showStream = smoothBlend > 0.04;
+        const streamStrength =
+          Math.max(smoothBlend, easedFilaments * 1.1) *
+          (1 - easedSlogans) *
+          (1 - easedConstellation) *
+          (1 - easedRubix);
+        const showStream = streamStrength > 0.04;
         filamentStreamMesh.visible = showStream;
         if (showStream) {
-          streamMaterial.opacity = 0.86 * smoothBlend;
+          streamMaterial.opacity = 0.86 * Math.min(1, streamStrength);
           let streamIdx = 0;
           for (let eIdx = 0; eIdx < filamentEdges.length; eIdx++) {
             const edge = filamentEdges[eIdx];
@@ -1422,7 +1818,8 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
               _euler.set(elapsed + b, elapsed * 1.3, b * 0.7);
               _quat.setFromEuler(_euler);
               const beadScale =
-                smoothBlend * (activeDim ? 0.35 : 0.85 + Math.sin(tParam * Math.PI) * 0.45);
+                Math.min(1.12, streamStrength) *
+                (activeDim ? 0.35 : 0.85 + Math.sin(tParam * Math.PI) * 0.45);
               _scale.setScalar(beadScale);
               _mat4.compose(_vB, _quat, _scale);
               filamentStreamMesh.setMatrixAt(streamIdx, _mat4);
@@ -1450,6 +1847,8 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
       isDisposed = true;
       rebuildGraphRef.current = null;
       refreshMosaicTilesRef.current = null;
+      rebuildAestheticRef.current = null;
+      rubixActionRef.current = null;
       atlasHandleRef.current = null;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
@@ -1480,6 +1879,8 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
       dustGeo.dispose();
       dustMat.dispose();
 
+      disposeAestheticLayers();
+      filamentGlowTexture.dispose();
       clearSceneGraph();
 
       renderer.dispose();
@@ -1497,6 +1898,7 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
       {/* Projected 3D Spatial Taxonomy Annotations (archive: vs machine:) */}
       <div
         className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
+        role="group"
         aria-label={t.viewport.clusterLabelsAria}
       >
         {clusters.map((cluster, idx) => {
@@ -1525,14 +1927,14 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
               className="group text-left font-mono transition-colors focus-visible:outline-2 focus-visible:outline-[#dc2626] min-h-[36px] sm:min-h-0 px-2 py-1"
             >
               <span
-                className={`block text-[9px] sm:text-[10px] leading-tight tracking-wide whitespace-nowrap ${
+                className={`block text-[0.5625rem] sm:text-[0.625rem] leading-tight tracking-wide whitespace-nowrap ${
                   isSelected || isHovered ? 'text-[#f87171]' : 'text-[#c4c1b8]'
                 }`}
               >
                 {t.viewport.machinePrefix} {locC.machineLabel}
               </span>
               <span
-                className={`block text-[10px] sm:text-[11px] leading-tight font-medium tracking-wider whitespace-nowrap ${
+                className={`block text-[0.625rem] sm:text-[0.6875rem] leading-tight font-medium tracking-wider whitespace-nowrap ${
                   isSelected || isHovered ? 'text-[#f2f0eb]' : 'text-[#e4e1d8]'
                 }`}
               >
@@ -1570,7 +1972,7 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
               )}px`,
             }}
           >
-            <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-wider text-[#f87171]">
+            <div className="flex items-center justify-between gap-2 font-mono text-[0.625rem] tracking-wider text-[#f87171]">
               <span className="truncate">{hoveredTile.plate.catalogCode}</span>
               <span className="text-[#c4c1b8] shrink-0 tabular-nums">
                 {hoveredTile.plate.year || hoveredTile.plate.month
@@ -1582,11 +1984,11 @@ export const SporaViewport: React.FC<SporaViewportProps> = ({
               {locTilePlate.title}
             </div>
             {locTilePlate.sloganPrimary && (
-              <div className="mt-0.5 text-[11px] text-[#d4d1c8] truncate">
+              <div className="mt-0.5 text-[0.6875rem] text-[#d4d1c8] truncate">
                 {locTilePlate.sloganPrimary}
               </div>
             )}
-            <div className="mt-1.5 pt-1 border-t border-white/10 flex items-center justify-between gap-2 font-mono text-[10px] text-[#9b98a1]">
+            <div className="mt-1.5 pt-1 border-t border-white/10 flex items-center justify-between gap-2 font-mono text-[0.625rem] text-[#9b98a1]">
               <span className="truncate">{locTileCluster.archiveLabel}</span>
               <span className="text-[#f87171] shrink-0">{t.viewport.clickTileHint}</span>
             </div>

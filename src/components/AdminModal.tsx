@@ -875,10 +875,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
   const inputClass =
     'w-full min-h-[40px] px-3 py-2 text-xs bg-[#09090d] border border-white/15 text-[#f2f0eb] placeholder:text-[#8e8b94] focus:border-[#dc2626]';
-  const labelClass = 'block font-mono text-[11px] text-[#b5b2aa] mb-1.5';
+  const labelClass = 'block font-mono text-[0.6875rem] text-[#b5b2aa] mb-1.5';
 
   return (
-    <NativeDialog open={open} onClose={onClose} ariaLabel={t.admin.ariaLabel}>
+    <NativeDialog open={open} onClose={onClose} ariaLabel={t.admin.ariaLabel} ariaLabelledBy="admin-dialog-title">
       <div
         className={`w-full ${
           isAuthenticated ? 'max-w-6xl h-[94dvh] sm:h-[88dvh]' : 'max-w-md'
@@ -889,10 +889,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <Shield className="w-4 h-4 text-[#f87171] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#f2f0eb] leading-none">
+              <h1 id="admin-dialog-title" className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#f2f0eb] leading-none">
                 {t.admin.title}
-              </h2>
-              <p className="mt-1 font-mono text-xs text-[#9b98a1] truncate">
+              </h1>
+              <p className="mt-1 font-mono text-xs text-[#9b98a1] break-words">
                 {isAuthenticated
                   ? t.admin.signedInSubtitle(adminUser ?? '')
                   : authStatus?.mode === 'unclaimed'
@@ -1058,10 +1058,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     setActiveTab('plates');
                     setErrorMessage(null);
                   }}
-                  className={`min-h-[40px] px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[40px] px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 border-b-2 ${
                     activeTab === 'plates'
-                      ? 'bg-[#dc2626] text-white'
-                      : 'text-[#d4d1c8] hover:text-white'
+                      ? 'bg-[#dc2626] text-white border-b-[#f2f0eb]'
+                      : 'text-[#d4d1c8] hover:text-white border-b-transparent'
                   }`}
                 >
                   {t.admin.platesTab(plates.length)}
@@ -1078,10 +1078,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     setEditingPlateId(null);
                     setErrorMessage(null);
                   }}
-                  className={`min-h-[40px] px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[40px] px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 border-b-2 ${
                     activeTab === 'clusters'
-                      ? 'bg-[#dc2626] text-white'
-                      : 'text-[#d4d1c8] hover:text-white'
+                      ? 'bg-[#dc2626] text-white border-b-[#f2f0eb]'
+                      : 'text-[#d4d1c8] hover:text-white border-b-transparent'
                   }`}
                 >
                   {t.admin.clustersTab(clusters.length)}
@@ -1098,10 +1098,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     setEditingPlateId(null);
                     setErrorMessage(null);
                   }}
-                  className={`min-h-[40px] px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[40px] px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 border-b-2 ${
                     activeTab === 'settings'
-                      ? 'bg-[#dc2626] text-white'
-                      : 'text-[#d4d1c8] hover:text-white'
+                      ? 'bg-[#dc2626] text-white border-b-[#f2f0eb]'
+                      : 'text-[#d4d1c8] hover:text-white border-b-transparent'
                   }`}
                 >
                   {t.admin.settingsTab}
@@ -1231,7 +1231,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                             </button>
                           )}
                         </div>
-                        <p className="text-[11px] font-mono text-[#9b98a1]">
+                        <p className="text-[0.6875rem] font-mono text-[#9b98a1]">
                           {t.admin.uploadReadyHint}
                         </p>
 
@@ -1499,7 +1499,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                               />
                               <span>{t.admin.datedSheet}</span>
                             </label>
-                            <p className="text-[11px] font-mono text-[#9b98a1]">
+                            <p className="text-[0.6875rem] font-mono text-[#9b98a1]">
                               {t.admin.yearMonthOptionalHint}
                             </p>
                           </div>
@@ -1537,7 +1537,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                     false
                                   )}
                                 </span>
-                                <span className="px-1.5 py-0.5 text-[11px] border border-white/15 bg-[#09090d] text-[#d4d1c8]">
+                                <span className="px-1.5 py-0.5 text-[0.6875rem] border border-white/15 bg-[#09090d] text-[#d4d1c8]">
                                   {t.admin.edtfPreviewLabel}{' '}
                                   {formatPlateEdtfDate({
                                     year: plateForm.year ?? null,
@@ -1675,7 +1675,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                     }`}
                                   >
                                     <span>{shortLabel}</span>
-                                    <span className="text-[10px] opacity-75">
+                                    <span className="text-[0.625rem] opacity-75">
                                       {String(monthNum).padStart(2, '0')}
                                     </span>
                                   </button>
@@ -1780,7 +1780,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                 href={safePreviewUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#f87171] hover:text-white underline underline-offset-2"
+                                className="inline-flex items-center gap-1 font-mono text-[0.6875rem] text-[#f87171] hover:text-white underline underline-offset-2"
                               >
                                 <span>{t.admin.openOriginAsset}</span>
                                 <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -1798,7 +1798,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           placeholder={t.admin.sourceUrlPlaceholder}
                           className={`${inputClass} font-mono`}
                         />
-                        <p className="mt-1 text-[11px] font-mono text-[#9b98a1]">
+                        <p className="mt-1 text-[0.6875rem] font-mono text-[#9b98a1]">
                           {t.admin.sourceUrlHint}
                         </p>
                       </div>
@@ -1851,7 +1851,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                     href={safeRightsPreview}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 font-mono text-[11px] text-[#f87171] hover:text-white underline underline-offset-2"
+                                    className="inline-flex items-center gap-1 font-mono text-[0.6875rem] text-[#f87171] hover:text-white underline underline-offset-2"
                                   >
                                     <span>{t.admin.verifyRightsLink}</span>
                                     <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -2191,7 +2191,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       >
                         <div className="font-mono text-xs font-medium">{locC.archiveLabel}</div>
                         <div
-                          className={`font-mono text-[11px] ${
+                          className={`font-mono text-[0.6875rem] ${
                             active ? 'text-white/90' : 'text-[#9b98a1]'
                           }`}
                         >
@@ -2364,7 +2364,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                 <label
                                   key={other.id}
                                   htmlFor={`conn-${other.id}`}
-                                  className={`min-h-[40px] px-3 py-1.5 border font-mono text-[11px] flex items-center gap-2 cursor-pointer transition-colors ${
+                                  className={`min-h-[40px] px-3 py-1.5 border font-mono text-[0.6875rem] flex items-center gap-2 cursor-pointer transition-colors ${
                                     checked
                                       ? 'border-[#dc2626] bg-[#dc2626]/20 text-white'
                                       : 'border-white/12 bg-[#09090d] text-[#d4d1c8] hover:border-white/30'
@@ -2557,7 +2557,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                         </button>
                       </div>
                     </div>
-                    <p className="text-[11px] font-mono text-[#9b98a1]">
+                    <p className="text-[0.6875rem] font-mono text-[#9b98a1]">
                       {t.admin.okfBundleHint}
                     </p>
                   </div>

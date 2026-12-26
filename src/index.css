@@ -20,6 +20,7 @@
   --spora-accent-hover: #b91c1c;
   --spora-accent-text: #f87171;
   --spora-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  accent-color: var(--spora-accent);
 }
 
 @layer base {
@@ -35,6 +36,16 @@
     font-family: var(--font-sans);
     letter-spacing: 0.01em;
     text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  html {
+    scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
   }
 
   h1,
@@ -108,6 +119,9 @@ dialog.spora-dialog:not([open]) {
 dialog.spora-dialog::backdrop {
   background: rgba(5, 5, 7, 0.88);
   opacity: 0;
+  /* Contain scroll gestures inside the modal so the page behind stays still */
+  overflow: hidden;
+  overscroll-behavior: contain;
   transition:
     opacity 180ms var(--spora-ease-out),
     overlay 180ms allow-discrete,
@@ -116,6 +130,10 @@ dialog.spora-dialog::backdrop {
 
 dialog.spora-dialog[open]::backdrop {
   opacity: 1;
+}
+
+dialog.spora-dialog:modal {
+  overscroll-behavior: contain;
 }
 
 @starting-style {
@@ -176,14 +194,46 @@ input[type="range"].archival-range::-moz-range-thumb {
 .archival-scroll {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(242, 240, 235, 0.26) var(--spora-surface);
+  scrollbar-color: rgba(242, 240, 235, 0.48) var(--spora-surface);
+}
+
+@media (prefers-contrast: more) {
+  .archival-scroll {
+    scrollbar-color: var(--spora-ink-primary) var(--spora-canvas);
+  }
 }
 
 /* Content-visibility optimization for long archive grids */
 .archival-card-cv {
   content-visibility: auto;
   contain-intrinsic-size: 320px 480px;
+}
+
+/* Touch screens: every control keeps a 44px minimum target */
+@media (pointer: coarse) {
+  :root :where(button, [role='button'], select, input[type='range'], a) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+/* Press feedback for buttons that are not disabled */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active {
+    scale: 0.97;
+  }
+}
+
+/* High Contrast / Forced Colors Mode: keep focus ring and state cues visible */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .archival-scroll {
+    scrollbar-color: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

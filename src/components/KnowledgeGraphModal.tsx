@@ -378,7 +378,7 @@ export const KnowledgeGraphModal: React.FC<KnowledgeGraphModalProps> = ({
 
   // Interactive pan/zoom & drag overrides
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(0.85);
+     const [zoom, setZoom] = useState(1);
   const [draggedPositions, setDraggedPositions] = useState<
     Record<string, { x: number; y: number }>
   >({});
@@ -544,6 +544,7 @@ export const KnowledgeGraphModal: React.FC<KnowledgeGraphModalProps> = ({
       open={open}
       onClose={onClose}
       ariaLabel={t.graph.ariaLabel(profile.siteTitle)}
+      ariaLabelledBy="graph-dialog-title"
     >
       <div className="w-full max-w-7xl h-[94dvh] sm:h-[90dvh] bg-[#0c0c11] border border-white/15 flex flex-col overflow-hidden">
         {/* Header */}
@@ -551,9 +552,9 @@ export const KnowledgeGraphModal: React.FC<KnowledgeGraphModalProps> = ({
           <div className="flex items-start gap-3 min-w-0">
             <Share2 className="w-5 h-5 text-[#f87171] mt-1 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#f2f0eb] leading-none">
+              <h1 id="graph-dialog-title" className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#f2f0eb] leading-none">
                 {t.graph.title(profile.siteTitle)}
-              </h2>
+              </h1>
               <p className="mt-1 font-mono text-xs text-[#9b98a1] tabular-nums">
                 {t.graph.subtitle(nodesWithOverrides.length, baseGraph.edges.length)}
               </p>
@@ -603,7 +604,7 @@ export const KnowledgeGraphModal: React.FC<KnowledgeGraphModalProps> = ({
                     className="w-full min-h-[40px] px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-[#1a1a22] text-xs"
                   >
                     <span className="text-[#f2f0eb] truncate">{node.label}</span>
-                    <span className="font-mono text-[11px] text-[#9b98a1] shrink-0">
+                    <span className="font-mono text-[0.6875rem] text-[#9b98a1] shrink-0">
                       {t.graph.nodeTypes[node.kind]}
                     </span>
                   </button>
@@ -895,7 +896,7 @@ export const KnowledgeGraphModal: React.FC<KnowledgeGraphModalProps> = ({
               <div className="flex-1 flex flex-col min-h-0">
                 <div className="p-4 sm:p-5 border-b border-white/10 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#f87171]">
+                    <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-[#f87171]">
                       {t.graph.nodeTypes[selectedNode.kind]}
                     </span>
                     <button
@@ -1016,13 +1017,13 @@ export const KnowledgeGraphModal: React.FC<KnowledgeGraphModalProps> = ({
                             <div className="text-xs font-medium text-[#f2f0eb] group-hover:text-white truncate">
                               {node.sublabel || node.label}
                             </div>
-                            <div className="font-mono text-[11px] text-[#9b98a1] truncate">
+                            <div className="font-mono text-[0.6875rem] text-[#9b98a1] truncate">
                               {t.graph.nodeTypes[node.kind]}
                             </div>
                           </div>
                         </div>
                         <span
-                          className="font-mono text-[11px] shrink-0"
+                          className="font-mono text-[0.6875rem] shrink-0"
                           style={{ color: EDGE_COLORS[kind] }}
                         >
                           {t.graph.edgeLabels[kind]}
